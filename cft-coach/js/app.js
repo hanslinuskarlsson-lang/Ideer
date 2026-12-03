@@ -1,6 +1,7 @@
-import { EXERCISES, SYSTEMS, FEELING_WORDS } from './library.js';
+import { EXERCISES, SYSTEMS, FEELING_WORDS, BREATH_PATTERNS } from './library.js';
 import * as store from './store.js';
 import { chooseExercise, chooseQuestion } from './planner.js';
+import * as ai from './ai.js';
 
 let state = store.load();
 const app = document.getElementById('app');
@@ -8,6 +9,19 @@ const app = document.getElementById('app');
 // Pågående check-in (sparas först när den är klar).
 let draft = null;
 let timer = null;
+let view = 'home';
+
+// Uppdatering från bakgrundsjobb (AI-plan).
+function setState(fn) {
+  state = fn(state);
+  persist();
+  if (view === 'home') updateFocusCard();
+  if (view === 'settings') updateAiStatus();
+}
+
+function refreshInBackground(opts) {
+  ai.maybeRefresh(() => state, setState, opts);
+}
 
 // ---------- Hjälpfunktioner ----------
 
@@ -103,8 +117,20 @@ function greeting() {
 
 // ---------- Vyer ----------
 
+function focusCardHtml() {
+  const p = state.plan;
+  if (!p || !p.focus) return '';
+  return `<div class="focus"><span class="label">Fokus just nu</span><strong>${esc(p.focus)}</strong>${p.note ? `<span class="muted small">${esc(p.note)}</span>` : ''}</div>`;
+}
+
+function updateFocusCard() {
+  const el = document.getElementById('focus-slot');
+  if (el) el.innerHTML = focusCardHtml();
+}
+
 function renderHome() {
   clearTimer();
+  view = 'home';
   draft = null;
   const doneToday = state.checkins.some((c) => c.date === store.dateKey());
   app.innerHTML = `
@@ -112,19 +138,23 @@ function renderHome() {
       <h1>Medkänsla, dagligen</h1>
       <p class="lead">${esc(greeting())}</p>
       ${weekHtml()}
+      <div id="focus-slot">${focusCardHtml()}</div>
       ${doneToday
         ? `<p class="center ok">Du har checkat in idag ✓</p>
            <button class="secondary" data-act="start">Gör en till</button>`
         : `<button class="primary" data-act="start">Starta check-in <span class="sub">ca 2 min</span></button>`}
+      <button class="secondary" data-act="breathe">Bara andas en stund</button>
       <nav class="links">
         <a href="#" data-act="history">Historik</a>
         <a href="#" data-act="settings">Inställningar</a>
         <a href="#" data-act="support">Behöver du stöd nu?</a>
       </nav>
     </section>`;
+  refreshInBackground();
 }
 
 function renderSystem() {
+  view = 'checkin';
   draft = { id: crypto.randomUUID(), date: store.dateKey(), ts: Date.now(), excluded: [] };
   app.innerHTML = `
     <section class="screen">
@@ -182,45 +212,113 @@ function renderExerciseRun() {
   return runGuided(ex);
 }
 
+// Visuell andningsguide: en cirkel som växer på inandning och krymper på utandning,
+// en yttre ring som visar hur stor den blir, och sekunder kvar i fasen.
+function mountBreath(root, { inhale, exhale, duration, inLabel = 'Andas in', outLabel = 'Andas ut', onEnd }) {
+  root.innerHTML = `
+    <div class="breath-wrap">
+      <div class="breath-ring"></div>
+      <div class="breath" id="circle"></div>
+      <div class="breath-center"><div class="breath-label" id="blabel"></div><div class="breath-count" id="bcount"></div></div>
+    </div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <p class="muted small center" id="bleft"></p>`;
+  const circle = root.querySelector('#circle');
+  const label = root.querySelector('#blabel');
+  const count = root.querySelector('#bcount');
+  const bar = root.querySelector('#bar');
+  const left = root.querySelector('#bleft');
+  const cycle = inhale + exhale;
+  const start = performance.now();
+  let phase = null;
+  circle.getBoundingClientRect(); // tvinga layout så att första inandningen animeras
+
+  const tick = () => {
+    const t = (performance.now() - start) / 1000;
+    if (t >= duration) {
+      clearTimer();
+      circle.style.transitionDuration = '1.5s';
+      circle.classList.remove('expand');
+      label.textContent = 'Klart';
+      count.textContent = '';
+      bar.style.width = '100%';
+      left.textContent = '';
+      onEnd?.();
+      return;
+    }
+    const inCycle = t % cycle;
+    const p = inCycle < inhale ? 'in' : 'out';
+    if (p !== phase) {
+      phase = p;
+      circle.style.transitionDuration = `${p === 'in' ? inhale : exhale}s`;
+      circle.classList.toggle('expand', p === 'in');
+      label.textContent = p === 'in' ? inLabel : outLabel;
+    }
+    const remainPhase = p === 'in' ? inhale - inCycle : cycle - inCycle;
+    count.textContent = Math.ceil(remainPhase);
+    bar.style.width = `${(t / duration) * 100}%`;
+    const rem = Math.ceil(duration - t);
+    left.textContent = rem >= 60 ? `${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')} kvar` : `${rem} s kvar`;
+  };
+  tick();
+  timer = setInterval(tick, 200);
+}
+
 function runBreath(ex) {
   app.innerHTML = `
     <section class="screen">
       ${stepper(2)}
       <h2>${esc(ex.title)}</h2>
-      <div class="breath-wrap"><div class="breath" id="circle"></div><div class="breath-label" id="blabel">Andas in</div></div>
-      <div class="progress"><div class="bar" id="bar"></div></div>
+      <div id="breath-root"></div>
       <button class="secondary" data-act="exdone" id="exbtn">Hoppa vidare</button>
     </section>`;
-  const circle = document.getElementById('circle');
-  const label = document.getElementById('blabel');
-  const bar = document.getElementById('bar');
   const btn = document.getElementById('exbtn');
-  const start = Date.now();
-  let phase = null;
+  mountBreath(document.getElementById('breath-root'), {
+    ...ex,
+    onEnd: () => { btn.textContent = 'Klar'; btn.className = 'primary'; },
+  });
+}
 
-  const tick = () => {
-    const t = (Date.now() - start) / 1000;
-    const cycle = ex.inhale + ex.exhale;
-    const inCycle = t % cycle;
-    const p = inCycle < ex.inhale ? 'in' : 'out';
-    if (p !== phase) {
-      phase = p;
-      const dur = p === 'in' ? ex.inhale : ex.exhale;
-      circle.style.transitionDuration = `${dur}s`;
-      circle.classList.toggle('expand', p === 'in');
-      label.textContent = p === 'in' ? 'Andas in' : 'Andas ut';
-    }
-    bar.style.width = `${Math.min(100, (t / ex.duration) * 100)}%`;
-    if (t >= ex.duration) {
-      clearTimer();
-      label.textContent = 'Klart';
-      circle.classList.remove('expand');
-      btn.textContent = 'Klar';
-      btn.className = 'primary';
-    }
+// Fristående andning från startsidan.
+function renderBreatheSetup() {
+  clearTimer();
+  view = 'breathe';
+  const sel = { pattern: BREATH_PATTERNS[0].id, minutes: 2 };
+  const draw = () => {
+    app.innerHTML = `
+      <section class="screen">
+        <h2>Bara andas</h2>
+        <p class="muted">Räknas inte som check-in. Bara en stund för dig.</p>
+        <div class="options">
+          ${BREATH_PATTERNS.map((p) => `<button class="option ${p.id === sel.pattern ? 'sel' : ''}" data-pattern="${p.id}">
+            <strong>${esc(p.title)}</strong><span>${p.inhale} in · ${p.exhale} ut – ${esc(p.hint)}</span></button>`).join('')}
+        </div>
+        <div class="chips">
+          ${[1, 2, 3, 5].map((m) => `<button class="chip ${m === sel.minutes ? 'sel' : ''}" data-min="${m}">${m} min</button>`).join('')}
+        </div>
+        <button class="primary" id="go">Börja</button>
+        <a href="#" class="back" data-act="home">Tillbaka</a>
+      </section>`;
+    app.querySelectorAll('[data-pattern]').forEach((b) => (b.onclick = () => { sel.pattern = b.dataset.pattern; draw(); }));
+    app.querySelectorAll('[data-min]').forEach((b) => (b.onclick = () => { sel.minutes = Number(b.dataset.min); draw(); }));
+    document.getElementById('go').onclick = () => runFreeBreath(sel);
   };
-  tick();
-  timer = setInterval(tick, 250);
+  draw();
+}
+
+function runFreeBreath(sel) {
+  const p = BREATH_PATTERNS.find((x) => x.id === sel.pattern);
+  app.innerHTML = `
+    <section class="screen">
+      <h2>${esc(p.title)} andning</h2>
+      <div id="breath-root"></div>
+      <button class="secondary" data-act="home" id="endbtn">Avsluta</button>
+    </section>`;
+  const btn = document.getElementById('endbtn');
+  mountBreath(document.getElementById('breath-root'), {
+    inhale: p.inhale, exhale: p.exhale, duration: sel.minutes * 60,
+    onEnd: () => { btn.textContent = 'Klar'; btn.className = 'primary'; },
+  });
 }
 
 function runGuided(ex) {
@@ -304,6 +402,7 @@ function finishCheckin(answer) {
   state.checkins.push(entry);
   persist();
   renderDone(needsSupport(entry.answer) || needsSupport(entry.word));
+  refreshInBackground();
 }
 
 function renderDone(showSupport) {
@@ -320,6 +419,7 @@ function renderDone(showSupport) {
 }
 
 function renderHistory() {
+  view = 'history';
   const items = [...state.checkins].reverse();
   const fb = { yes: 'Hjälpte', meh: 'Sådär', no: 'Inte idag' };
   app.innerHTML = `
@@ -341,7 +441,23 @@ function renderHistory() {
     </section>`;
 }
 
+function aiStatusText() {
+  const a = state.ai || {};
+  if (ai.isRunning()) return 'Uppdaterar plan i bakgrunden…';
+  if (a.lastError) return `Senaste försöket misslyckades: ${a.lastError}`;
+  if (state.plan?.updated) return `Plan uppdaterad ${new Date(state.plan.updated).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })}.`;
+  if (state.checkins.length < 3) return 'Planen skapas efter tre check-ins.';
+  return 'Ingen plan än – skapas nästa gång du öppnar appen.';
+}
+
+function updateAiStatus() {
+  const el = document.getElementById('ai-status');
+  if (el) el.textContent = aiStatusText();
+}
+
 function renderSettings() {
+  view = 'settings';
+  const st = state.settings;
   app.innerHTML = `
     <section class="screen">
       <h2>Inställningar</h2>
@@ -350,6 +466,20 @@ function renderSettings() {
           ${[2, 3, 4, 5, 6, 7].map((n) => `<option ${n === state.settings.weeklyGoal ? 'selected' : ''}>${n}</option>`).join('')}
         </select>
       </label>
+      <h3>AI-anpassning</h3>
+      <p class="muted small">När appen öppnas skickas ibland en sammanfattning av dina senaste check-ins (läge, ord, övning, feedback) till Gemini, som föreslår vad du ska fokusera på. Det sker i bakgrunden och appen fungerar likadant utan.</p>
+      <label class="field">Aktivera <input type="checkbox" id="aiEnabled" ${st.aiEnabled ? 'checked' : ''}></label>
+      <label class="stack">Gemini API-nyckel
+        <input type="password" id="geminiKey" value="${esc(st.geminiKey)}" placeholder="Hämtas på aistudio.google.com" autocomplete="off">
+      </label>
+      <label class="stack">Modell
+        <input type="text" id="geminiModel" value="${esc(st.geminiModel)}" autocomplete="off">
+      </label>
+      <label class="field">Skicka med reflektionstexter <input type="checkbox" id="aiShareText" ${st.aiShareText ? 'checked' : ''}></label>
+      <p class="muted small">Nyckeln sparas bara på den här enheten och följer inte med i exporten.</p>
+      <p class="small" id="ai-status">${esc(aiStatusText())}</p>
+      <button class="secondary" id="aiNow">Uppdatera plan nu</button>
+      ${state.plan ? '<button class="secondary" id="aiClear">Rensa AI-plan</button>' : ''}
       <h3>Din data</h3>
       <p class="muted small">Allt sparas bara på den här enheten. Exportera ibland som säkerhetskopia.</p>
       <button class="secondary" data-act="export">Exportera (JSON)</button>
@@ -363,11 +493,32 @@ function renderSettings() {
     state.settings.weeklyGoal = Number(e.target.value);
     persist();
   };
+  const bindSetting = (id, key, prop = 'value', after) => {
+    document.getElementById(id).onchange = (e) => {
+      state.settings[key] = prop === 'checked' ? e.target.checked : e.target.value.trim();
+      persist();
+      after?.();
+    };
+  };
+  bindSetting('aiEnabled', 'aiEnabled', 'checked');
+  bindSetting('geminiKey', 'geminiKey');
+  bindSetting('geminiModel', 'geminiModel');
+  bindSetting('aiShareText', 'aiShareText', 'checked');
+  document.getElementById('aiNow').onclick = () => {
+    if (!ai.aiReady(state)) return toast('Aktivera AI och fyll i en API-nyckel först.');
+    if (state.checkins.length === 0) return toast('Gör minst en check-in först.');
+    refreshInBackground({ force: true });
+    updateAiStatus();
+  };
+  const clearBtn = document.getElementById('aiClear');
+  if (clearBtn) clearBtn.onclick = () => { state.plan = null; persist(); renderSettings(); };
   document.getElementById('importfile').onchange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     try {
+      const key = state.settings.geminiKey;
       state = store.importJson(await file.text());
+      state.settings.geminiKey = state.settings.geminiKey || key;
       persist();
       toast('Data importerad.');
       renderHome();
@@ -378,6 +529,7 @@ function renderSettings() {
 }
 
 function renderSupport() {
+  view = 'support';
   app.innerHTML = `<section class="screen">${SUPPORT_HTML}<a href="#" class="back" data-act="home">Tillbaka</a></section>`;
 }
 
@@ -412,6 +564,7 @@ app.addEventListener('click', (e) => {
     case 'history': return renderHistory();
     case 'settings': return renderSettings();
     case 'support': return renderSupport();
+    case 'breathe': return renderBreatheSetup();
     case 'export': {
       const blob = new Blob([store.exportJson(state)], { type: 'application/json' });
       const a = document.createElement('a');

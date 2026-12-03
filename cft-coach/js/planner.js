@@ -42,7 +42,7 @@ export function categoryWeights(state, system) {
     for (const [cat, mult] of Object.entries(plan.weights)) {
       if (w[cat] != null && typeof mult === 'number') w[cat] *= mult;
     }
-    if (plan.note) reasons.push(plan.note);
+    if (plan.focus) reasons.push(`fokus just nu: ${plan.focus.toLowerCase()}`);
   }
 
   return { weights: w, reasons };
@@ -81,9 +81,11 @@ export function chooseExercise(state, system, exclude = []) {
   if (pool.length === 0) pool = EXERCISES.filter((e) => !exclude.includes(e.id));
   if (pool.length === 0) pool = EXERCISES;
 
+  const favored = new Set(state.plan?.favor || []);
   const items = pool.map((e) => {
     const score = scores[e.id] ?? 0;
-    return { exercise: e, weight: Math.max(0.05, weights[e.category] * (1 + 0.5 * score)) };
+    const boost = favored.has(e.id) ? 1.5 : 1;
+    return { exercise: e, weight: Math.max(0.05, weights[e.category] * (1 + 0.5 * score) * boost) };
   });
 
   const picked = weightedPick(items).exercise;

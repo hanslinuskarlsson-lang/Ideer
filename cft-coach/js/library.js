@@ -35,6 +35,23 @@ export const EXERCISES = [
     intro: 'Lägg en hand på bröstet eller magen. Känn värmen och trycket från handen medan du andas långsamt.',
   },
   {
+    id: 'langsam-rytm',
+    title: 'Långsam rytm',
+    category: 'soothe',
+    type: 'breath',
+    inhale: 5, exhale: 5, duration: 90,
+    intro: 'Ungefär sex andetag i minuten – en rytm som hjälper kroppen att varva ner. Andas genom näsan om det går.',
+  },
+  {
+    id: 'andas-in-lugn',
+    title: 'Andas in lugn, andas ut vänlighet',
+    category: 'self',
+    type: 'breath',
+    inhale: 4, exhale: 6, duration: 75,
+    inLabel: 'Lugn in', outLabel: 'Vänlighet ut',
+    intro: 'Tänk ordet ”lugn” på inandningen och ”vänlighet” på utandningen, riktat mot dig själv.',
+  },
+  {
     id: 'trygg-plats',
     title: 'En trygg plats',
     category: 'soothe',
@@ -245,6 +262,13 @@ export const QUESTIONS = [
   { id: 'q-medkansla-modig', text: 'Finns det något svårt du skulle kunna möta med lite mod och värme idag?', for: ['self', 'critic'] },
   { id: 'q-vila', text: 'Var i dagen finns det plats för en kort paus?', for: ['drive', 'body'] },
   { id: 'q-ton', text: 'Om du pratade med dig själv som en snäll tränare – vad skulle du säga nu?', for: ['critic', 'self'] },
+];
+
+// Fristående andning från startsidan (räknas inte som check-in).
+export const BREATH_PATTERNS = [
+  { id: 'lugnande', title: 'Lugnande', inhale: 4, exhale: 6, hint: 'längre utandning' },
+  { id: 'langsam', title: 'Långsam', inhale: 5, exhale: 5, hint: 'sex andetag/min' },
+  { id: 'djup', title: 'Djup vila', inhale: 4, exhale: 8, hint: 'mycket lång utandning' },
 ];
 
 export const FEELING_WORDS = {

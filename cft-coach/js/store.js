@@ -5,8 +5,15 @@ const KEY = 'cft-coach:v1';
 const DEFAULT = {
   version: 1,
   checkins: [], // { id, date, ts, system, word, exerciseId, feedback, questionId, answer }
-  settings: { weeklyGoal: 5 },
-  plan: null, // v0.2: { source: 'ai', updated, weights: {category: number}, note }
+  settings: {
+    weeklyGoal: 5,
+    aiEnabled: false,
+    geminiKey: '',
+    geminiModel: 'gemini-flash-latest',
+    aiShareText: false,
+  },
+  plan: null, // { source: 'ai', updated, checkinCount, weights, favor, focus, note }
+  ai: {},     // { lastAttempt, lastSuccess, lastError }
 };
 
 export function load() {
@@ -29,14 +36,15 @@ export function save(state) {
   }
 }
 
+// API-nyckeln följer aldrig med i exporten.
 export function exportJson(state) {
-  return JSON.stringify(state, null, 2);
+  return JSON.stringify({ ...state, settings: { ...state.settings, geminiKey: '' } }, null, 2);
 }
 
 export function importJson(text) {
   const data = JSON.parse(text);
   if (!data || !Array.isArray(data.checkins)) throw new Error('Ogiltig fil');
-  return { ...structuredClone(DEFAULT), ...data };
+  return { ...structuredClone(DEFAULT), ...data, settings: { ...DEFAULT.settings, ...data.settings } };
 }
 
 export function reset() {
