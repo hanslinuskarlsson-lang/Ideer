@@ -1,4 +1,11 @@
 :root {
+  --leaf: #6b9a7c;
+  --stem: #5d8669;
+  --petal: #e3a38c;
+  --flower-center: #d9b45f;
+  --pot: #b98b6e;
+  --pot-rim: #a77a5e;
+  --soil: #6e5646;
   --bg: #f6f3ee;
   --surface: #ffffff;
   --text: #24302b;
@@ -13,6 +20,13 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
+    --leaf: #7fae90;
+    --stem: #6f977b;
+    --petal: #d99a84;
+    --flower-center: #d4b56e;
+    --pot: #8f6c57;
+    --pot-rim: #7d5d4a;
+    --soil: #4a3a30;
     --bg: #1c1f1d;
     --surface: #262a27;
     --text: #e6e9e5;
@@ -121,10 +135,6 @@ a { color: var(--accent); }
 .breath-center { position: relative; z-index: 1; text-align: center; pointer-events: none; }
 .breath-label { font-weight: 600; font-size: 1.1rem; }
 .breath-count { font-size: 2rem; font-weight: 300; line-height: 1.1; min-height: 1.1em; font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) {
-  .breath { transition-property: opacity; }
-  .breath.expand { transform: scale(1); opacity: 1; }
-}
 
 .focus {
   display: flex; flex-direction: column; gap: 2px;
@@ -173,3 +183,33 @@ select { font: inherit; padding: 8px; border-radius: 10px; border: 1px solid var
   background: var(--text); color: var(--bg); padding: 12px 16px; border-radius: 12px; font-size: .92rem;
 }
 .version { margin-top: 8px; opacity: .7; }
+
+/* Andning: håll/vila */
+.breath-ring { transition: border-color .4s, transform .4s; }
+.holding .breath-ring { border-style: solid; border-color: var(--accent); }
+.holding .breath { animation: holdpulse 2s ease-in-out infinite; }
+@keyframes holdpulse { 50% { filter: brightness(1.06); } }
+
+/* Växten */
+.plant-card { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.plant { width: 150px; height: 150px; overflow: visible; }
+.plant .stem { fill: none; stroke: var(--stem); stroke-width: 3; stroke-linecap: round; }
+.plant .leaf { fill: var(--leaf); }
+.plant .bud { fill: var(--leaf); stroke: var(--stem); stroke-width: 1.5; }
+.plant .petal { fill: var(--petal); }
+.plant .center { fill: var(--flower-center); }
+.plant .seed { fill: var(--pot-rim); }
+.plant .soil { fill: var(--soil); }
+.plant .pot { fill: var(--pot); }
+.plant .pot-rim { fill: var(--pot-rim); }
+.plant .sway { animation: sway 7s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+.plant .grow { transform-box: fill-box; transform-origin: bottom center; animation: grow 1.6s ease-out .3s both; }
+.plant .flower.grow { transform-box: view-box; }
+.plant path.stem.grow { stroke-dasharray: 200; animation: draw 1.6s ease-out .3s both; }
+@keyframes grow { from { transform: scale(0); opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 200; } to { stroke-dashoffset: 0; } }
+.milestone { font-weight: 600; color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .plant .sway, .plant .grow, .holding .breath { animation: none; }
+}

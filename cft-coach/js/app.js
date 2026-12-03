@@ -2,8 +2,9 @@ import { EXERCISES, SYSTEMS, FEELING_WORDS, BREATH_PATTERNS } from './library.js
 import * as store from './store.js';
 import { chooseExercise, chooseQuestion } from './planner.js';
 import * as ai from './ai.js';
+import { plantSvg, plantDays, milestoneFor, nextMilestone } from './plant.js';
 
-const APP_VERSION = '0.2.2';
+const APP_VERSION = '0.3.0';
 let state = store.load();
 const app = document.getElementById('app');
 
@@ -104,10 +105,9 @@ function weekHtml() {
 
 function greeting() {
   const today = store.dateKey();
-  const prior = state.checkins.filter((c) => c.date < today);
   if (state.checkins.length === 0) return 'Välkommen. En check-in tar ett par minuter.';
-  const last = prior[prior.length - 1];
-  if (last && store.daysBetween(last.date, today) >= 3 && !state.checkins.some((c) => c.date === today)) {
+  const lastDate = state.checkins.reduce((m, c) => (c.date < today && c.date > m ? c.date : m), '');
+  if (lastDate && store.daysBetween(lastDate, today) >= 3 && !state.checkins.some((c) => c.date === today)) {
     return 'Välkommen tillbaka. Lägg märke till hur du pratar med dig själv om uppehållet – och prova en vänligare ton.';
   }
   const h = new Date().getHours();
@@ -117,6 +117,17 @@ function greeting() {
 }
 
 // ---------- Vyer ----------
+
+function plantCaption(days) {
+  if (days === 0) return 'Ett frö. Det gror vid din första check-in.';
+  const next = nextMilestone(days);
+  const base = `${days} ${days === 1 ? 'dag' : 'dagar'} med check-in`;
+  return next ? `${base} · något nytt vid ${next}` : base;
+}
+
+function plantCardHtml({ grow = false, days = plantDays(state.checkins) } = {}) {
+  return `<div class="plant-card">${plantSvg(days, { grow })}<p class="muted small center">${esc(plantCaption(days))}</p></div>`;
+}
 
 function focusCardHtml() {
   const p = state.plan;
@@ -138,6 +149,7 @@ function renderHome() {
     <section class="screen">
       <h1>Medkänsla, dagligen</h1>
       <p class="lead">${esc(greeting())}</p>
+      ${plantCardHtml()}
       ${weekHtml()}
       <div id="focus-slot">${focusCardHtml()}</div>
       ${doneToday
@@ -216,29 +228,44 @@ function renderExerciseRun() {
 
 // Visuell andningsguide: en cirkel som växer på inandning och krymper på utandning,
 // en yttre ring som visar hur stor den blir, och sekunder kvar i fasen.
-function mountBreath(root, { inhale, exhale, duration, inLabel = 'Andas in', outLabel = 'Andas ut', onEnd }) {
+function mountBreath(root, {
+  inhale, exhale, holdIn = 0, holdOut = 0, duration,
+  inLabel = 'Andas in', outLabel = 'Andas ut', holdInLabel = 'Håll', holdOutLabel = 'Vila', onEnd,
+}) {
   root.innerHTML = `
-    <div class="breath-wrap">
+    <div class="breath-wrap" id="bwrap">
       <div class="breath-ring"></div>
       <div class="breath" id="circle"></div>
       <div class="breath-center"><div class="breath-label" id="blabel"></div><div class="breath-count" id="bcount"></div></div>
     </div>
     <div class="progress"><div class="bar" id="bar"></div></div>
     <p class="muted small center" id="bleft"></p>`;
+  const wrap = root.querySelector('#bwrap');
   const circle = root.querySelector('#circle');
   const label = root.querySelector('#blabel');
   const count = root.querySelector('#bcount');
   const bar = root.querySelector('#bar');
   const left = root.querySelector('#bleft');
-  const cycle = inhale + exhale;
+
+  // Faser i en cykel: in → (håll) → ut → (vila)
+  const phases = [
+    { key: 'in', dur: inhale, label: inLabel, expand: true },
+    { key: 'holdIn', dur: holdIn, label: holdInLabel, expand: true, hold: true },
+    { key: 'out', dur: exhale, label: outLabel, expand: false },
+    { key: 'holdOut', dur: holdOut, label: holdOutLabel, expand: false, hold: true },
+  ].filter((p) => p.dur > 0);
+  const cycle = phases.reduce((a, p) => a + p.dur, 0);
+  // Avsluta efter hel cykel så att övningen inte bryts mitt i ett andetag.
+  const total = Math.max(cycle, Math.round(duration / cycle) * cycle);
   const start = performance.now();
-  let phase = null;
+  let current = null;
   circle.getBoundingClientRect(); // tvinga layout så att första inandningen animeras
 
   const tick = () => {
     const t = (performance.now() - start) / 1000;
-    if (t >= duration) {
+    if (t >= total) {
       clearTimer();
+      wrap.classList.remove('holding');
       circle.style.transitionDuration = '1.5s';
       circle.classList.remove('expand');
       label.textContent = 'Klart';
@@ -248,23 +275,30 @@ function mountBreath(root, { inhale, exhale, duration, inLabel = 'Andas in', out
       onEnd?.();
       return;
     }
-    const inCycle = t % cycle;
-    const p = inCycle < inhale ? 'in' : 'out';
-    if (p !== phase) {
-      phase = p;
-      circle.style.transitionDuration = `${p === 'in' ? inhale : exhale}s`;
-      circle.classList.toggle('expand', p === 'in');
-      label.textContent = p === 'in' ? inLabel : outLabel;
+    let pos = t % cycle;
+    let phase = phases[0];
+    for (const p of phases) {
+      if (pos < p.dur) { phase = p; break; }
+      pos -= p.dur;
     }
-    const remainPhase = p === 'in' ? inhale - inCycle : cycle - inCycle;
-    count.textContent = Math.ceil(remainPhase);
-    bar.style.width = `${(t / duration) * 100}%`;
-    const rem = Math.ceil(duration - t);
+    if (phase !== current) {
+      current = phase;
+      if (!phase.hold) circle.style.transitionDuration = `${phase.dur}s`;
+      circle.classList.toggle('expand', phase.expand);
+      wrap.classList.toggle('holding', !!phase.hold);
+      label.textContent = phase.label;
+    }
+    count.textContent = Math.ceil(phase.dur - pos);
+    bar.style.width = `${(t / total) * 100}%`;
+    const rem = Math.ceil(total - t);
     left.textContent = rem >= 60 ? `${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')} kvar` : `${rem} s kvar`;
   };
   tick();
   timer = setInterval(tick, 200);
 }
+
+const patternText = (p) =>
+  [`${p.inhale} in`, p.holdIn && `${p.holdIn} håll`, `${p.exhale} ut`, p.holdOut && `${p.holdOut} vila`].filter(Boolean).join(' · ');
 
 function runBreath(ex) {
   app.innerHTML = `
@@ -293,7 +327,7 @@ function renderBreatheSetup() {
         <p class="muted">Räknas inte som check-in. Bara en stund för dig.</p>
         <div class="options">
           ${BREATH_PATTERNS.map((p) => `<button class="option ${p.id === sel.pattern ? 'sel' : ''}" data-pattern="${p.id}">
-            <strong>${esc(p.title)}</strong><span>${p.inhale} in · ${p.exhale} ut – ${esc(p.hint)}</span></button>`).join('')}
+            <strong>${esc(p.title)}</strong><span>${patternText(p)} – ${esc(p.hint)}</span></button>`).join('')}
         </div>
         <div class="chips">
           ${[1, 2, 3, 5].map((m) => `<button class="chip ${m === sel.minutes ? 'sel' : ''}" data-min="${m}">${m} min</button>`).join('')}
@@ -318,7 +352,7 @@ function runFreeBreath(sel) {
     </section>`;
   const btn = document.getElementById('endbtn');
   mountBreath(document.getElementById('breath-root'), {
-    inhale: p.inhale, exhale: p.exhale, duration: sel.minutes * 60,
+    inhale: p.inhale, exhale: p.exhale, holdIn: p.holdIn, holdOut: p.holdOut, duration: sel.minutes * 60,
     onEnd: () => { btn.textContent = 'Klar'; btn.className = 'primary'; },
   });
 }
@@ -401,19 +435,24 @@ function finishCheckin(answer) {
     question: draft.questionText,
     answer: answer || '',
   };
+  const daysBefore = plantDays(state.checkins);
   state.checkins.push(entry);
   persist();
-  renderDone(needsSupport(entry.answer) || needsSupport(entry.word));
+  const daysAfter = plantDays(state.checkins);
+  renderDone(needsSupport(entry.answer) || needsSupport(entry.word), daysAfter > daysBefore ? daysAfter : null);
   refreshInBackground();
 }
 
-function renderDone(showSupport) {
+function renderDone(showSupport, newDay) {
   const line = DONE_LINES[state.checkins.length % DONE_LINES.length];
+  const milestone = newDay ? milestoneFor(newDay) : null;
   app.innerHTML = `
     <section class="screen">
       <h1 class="center">Klart</h1>
       <p class="lead center">${esc(line)}</p>
       ${showSupport ? SUPPORT_HTML : ''}
+      ${plantCardHtml({ grow: !!newDay })}
+      ${milestone ? `<p class="center milestone">${esc(milestone)}</p>` : ''}
       ${weekHtml()}
       <button class="primary" data-act="home">Till start</button>
     </section>`;
@@ -489,6 +528,7 @@ function renderSettings() {
       <button class="danger" data-act="reset">Radera all data</button>
       <h3>Om appen</h3>
       <p class="muted small">Övningarna bygger på idéer från compassion focused therapy (CFT). Appen är ett stöd för daglig träning, inte en ersättning för behandling.</p>
+      <p class="muted small">Växten: i CFT liknas arbetet med sinnet ibland vid trädgårdsskötsel – man väljer vad man vill odla och tar hand om det, utan att skuldbelägga sig för ogräset. Växten växer med antalet dagar du checkat in och vissnar aldrig.</p>
       <a href="#" class="back" data-act="home">Tillbaka</a>
     </section>`;
   document.getElementById('goal').onchange = (e) => {

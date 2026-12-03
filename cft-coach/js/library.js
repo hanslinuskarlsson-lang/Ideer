@@ -43,6 +43,14 @@ export const EXERCISES = [
     intro: 'Ungefär sex andetag i minuten – en rytm som hjälper kroppen att varva ner. Andas genom näsan om det går.',
   },
   {
+    id: 'vila-i-botten',
+    title: 'Vila i botten',
+    category: 'soothe',
+    type: 'breath',
+    inhale: 4, exhale: 6, holdOut: 2, duration: 72,
+    intro: 'Andas ut långsamt och låt det bli en kort, naturlig paus innan nästa inandning. Ingen ansträngning – bara vila.',
+  },
+  {
     id: 'andas-in-lugn',
     title: 'Andas in lugn, andas ut vänlighet',
     category: 'self',
@@ -268,7 +276,9 @@ export const QUESTIONS = [
 export const BREATH_PATTERNS = [
   { id: 'lugnande', title: 'Lugnande', inhale: 4, exhale: 6, hint: 'längre utandning' },
   { id: 'langsam', title: 'Långsam', inhale: 5, exhale: 5, hint: 'sex andetag/min' },
+  { id: 'vila', title: 'Vila i botten', inhale: 4, exhale: 6, holdOut: 2, hint: 'kort paus efter utandningen' },
   { id: 'djup', title: 'Djup vila', inhale: 4, exhale: 8, hint: 'mycket lång utandning' },
+  { id: 'fyrkant', title: 'Fyrkant', inhale: 4, holdIn: 4, exhale: 4, holdOut: 4, hint: 'hoppa över hållen om det känns obekvämt' },
 ];
 
 export const FEELING_WORDS = {

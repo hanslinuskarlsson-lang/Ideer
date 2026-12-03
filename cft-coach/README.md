@@ -1,4 +1,4 @@
-# Medkänsla dagligen – CFT-coach (v0.2)
+# Medkänsla dagligen – CFT-coach (v0.3)
 
 En liten PWA för daglig träning i compassion focused therapy. En check-in tar 2–3 minuter.
 
@@ -36,6 +36,16 @@ Andningsövningar visas som en cirkel som växer på inandning och krymper på u
 nedräkning per fas. De ingår i biblioteket och finns också fristående via **Bara andas en stund**
 på startsidan (räknas inte som check-in).
 
+Mönster kan ha paus uppe (håll) och nere (vila). *Vila i botten* (4 in · 6 ut · 2 vila) ligger nära
+CFT:s lugnande andningsrytm och finns i biblioteket. *Fyrkant* (4-4-4-4) kommer från stresshantering
+snarare än CFT och finns därför bara i Bara andas, med en notis om att hålla kan kännas obekvämt.
+
+## Växten (v0.3, `js/plant.js`)
+En lågmäld växt i kruka som ritas som SVG utifrån antalet **dagar med check-in** (inte en obruten kedja).
+Den får blad, knopp vid 21 dagar och blommor från 30 dagar. Den vissnar aldrig och pratar inte.
+Klar-skärmen visar det nya tillskottet och en kort rad vid milstolpar. Bilden lånar CFT:s egen
+trädgårdsmetafor: man väljer vad man vill odla och tar hand om det.
+
 ## AI-anpassning (v0.2, `js/ai.js`)
 Aktiveras under Inställningar med en egen Gemini-nyckel (aistudio.google.com).
 - Körs **i bakgrunden när appen öppnas eller efter en check-in** – ingen schemaläggning behövs.
@@ -49,7 +59,6 @@ Aktiveras under Inställningar med en egen Gemini-nyckel (aistudio.google.com).
 - Nyckeln sparas lokalt och exporteras aldrig. Den skickas direkt till Google från telefonen.
 
 ## Plan framåt
-- **v0.3** – en lågmäld figur/växt som växer med dina check-ins och aldrig straffar uppehåll.
 - AI-förslag på nya övningar som du själv godkänner in i biblioteket.
 
 Appen är ett stöd för daglig träning, inte en ersättning för behandling.
