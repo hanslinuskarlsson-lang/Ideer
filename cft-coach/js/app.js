@@ -3,6 +3,7 @@ import * as store from './store.js';
 import { chooseExercise, chooseQuestion } from './planner.js';
 import * as ai from './ai.js';
 
+const APP_VERSION = '0.2.1';
 let state = store.load();
 const app = document.getElementById('app');
 
@@ -149,6 +150,7 @@ function renderHome() {
         <a href="#" data-act="settings">Inställningar</a>
         <a href="#" data-act="support">Behöver du stöd nu?</a>
       </nav>
+      <p class="muted small center version">v${APP_VERSION}</p>
     </section>`;
   refreshInBackground();
 }

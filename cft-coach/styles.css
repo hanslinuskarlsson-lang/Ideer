@@ -172,3 +172,4 @@ select { font: inherit; padding: 8px; border-radius: 10px; border: 1px solid var
   position: fixed; left: 16px; right: 16px; bottom: 24px; max-width: 428px; margin: 0 auto;
   background: var(--text); color: var(--bg); padding: 12px 16px; border-radius: 12px; font-size: .92rem;
 }
+.version { margin-top: 8px; opacity: .7; }
