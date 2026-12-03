@@ -3,7 +3,7 @@ import * as store from './store.js';
 import { chooseExercise, chooseQuestion } from './planner.js';
 import * as ai from './ai.js';
 
-const APP_VERSION = '0.2.1';
+const APP_VERSION = '0.2.2';
 let state = store.load();
 const app = document.getElementById('app');
 
@@ -447,7 +447,7 @@ function aiStatusText() {
   const a = state.ai || {};
   if (ai.isRunning()) return 'Uppdaterar plan i bakgrunden…';
   if (a.lastError) return `Senaste försöket misslyckades: ${a.lastError}`;
-  if (state.plan?.updated) return `Plan uppdaterad ${new Date(state.plan.updated).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })}.`;
+  if (state.plan?.updated) return `Plan uppdaterad ${new Date(state.plan.updated).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })}${state.plan.model ? ` (${state.plan.model})` : ''}.`;
   if (state.checkins.length < 3) return 'Planen skapas efter tre check-ins.';
   return 'Ingen plan än – skapas nästa gång du öppnar appen.';
 }

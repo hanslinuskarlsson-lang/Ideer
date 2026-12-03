@@ -9,7 +9,7 @@ const DEFAULT = {
     weeklyGoal: 5,
     aiEnabled: false,
     geminiKey: '',
-    geminiModel: 'gemini-flash-latest',
+    geminiModel: 'gemini-flash-lite-latest',
     aiShareText: false,
   },
   plan: null, // { source: 'ai', updated, checkinCount, weights, favor, focus, note }
@@ -21,6 +21,8 @@ export function load() {
     const raw = localStorage.getItem(KEY);
     if (!raw) return structuredClone(DEFAULT);
     const data = JSON.parse(raw);
+    // v0.2.2: byt gamla standardmodellen mot lite-varianten.
+    if (data.settings?.geminiModel === 'gemini-flash-latest') data.settings.geminiModel = 'gemini-flash-lite-latest';
     return { ...structuredClone(DEFAULT), ...data, settings: { ...DEFAULT.settings, ...data.settings } };
   } catch {
     return structuredClone(DEFAULT);

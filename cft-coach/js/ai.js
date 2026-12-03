@@ -81,9 +81,30 @@ function libraryText() {
   return EXERCISES.map((e) => `${e.id} (${e.category}): ${e.title}`).join('\n');
 }
 
+export const DEFAULT_MODEL = 'gemini-flash-lite-latest';
+// Provas i tur och ordning om en modell är överbelastad (503/429) eller inte finns (404).
+const FALLBACK_MODELS = ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+const RETRYABLE = new Set([404, 429, 500, 503]);
+
 export async function requestPlan(state, fetchImpl = fetch) {
-  const { geminiKey, geminiModel } = state.settings;
-  const model = (geminiModel || 'gemini-flash-latest').trim();
+  const first = (state.settings.geminiModel || DEFAULT_MODEL).trim();
+  const models = [...new Set([first, ...FALLBACK_MODELS])];
+  let lastErr;
+  for (const model of models) {
+    try {
+      const plan = await requestPlanWith(state, model, fetchImpl);
+      plan.model = model;
+      return plan;
+    } catch (err) {
+      lastErr = err;
+      if (!RETRYABLE.has(err.status)) throw err;
+    }
+  }
+  throw lastErr;
+}
+
+async function requestPlanWith(state, model, fetchImpl) {
+  const { geminiKey } = state.settings;
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const body = {
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
@@ -99,9 +120,11 @@ export async function requestPlan(state, fetchImpl = fetch) {
     body: JSON.stringify(body),
   });
   if (!res.ok) {
-    let msg = `HTTP ${res.status}`;
-    try { msg += ': ' + ((await res.json()).error?.message || ''); } catch {}
-    throw new Error(msg);
+    let msg = `${model}: HTTP ${res.status}`;
+    try { msg += ' ' + ((await res.json()).error?.message || ''); } catch {}
+    const err = new Error(msg);
+    err.status = res.status;
+    throw err;
   }
   const data = await res.json();
   const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
