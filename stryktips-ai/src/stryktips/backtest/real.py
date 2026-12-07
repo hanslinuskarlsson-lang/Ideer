@@ -108,16 +108,42 @@ class RealResult:
     cost: float = 0.0
     realized: float = 0.0
     expected: float = 0.0
+    expected13: float = 0.0
+    realized13: float = 0.0
+    hit13_draws: list = field(default_factory=list)
+    sim_returns: list = field(default_factory=list)
+    real_returns: list = field(default_factory=list)
     hits: dict = field(default_factory=lambda: {10: 0, 11: 0, 12: 0, 13: 0})
     best_win: float = 0.0
     per_year: dict = field(default_factory=lambda: defaultdict(lambda: [0.0, 0.0]))
 
+    def spread(self, reps: int = 4000, seed: int = 5) -> dict:
+        """Hur stor spridning ger slumpen? Dra ett simulerat utfall per omgång, summera,
+        upprepa. Jämför det faktiska resultatet med fördelningen."""
+        if not self.sim_returns:
+            return {}
+        rng = np.random.default_rng(seed)
+        sims = np.stack(self.sim_returns)                 # (omgångar, S)
+        pick = rng.integers(0, sims.shape[1], size=(reps, sims.shape[0]))
+        totals = sims[np.arange(sims.shape[0]), pick].sum(axis=1) / self.cost
+        return {
+            "roi_p10": float(np.percentile(totals, 10)),
+            "roi_median": float(np.median(totals)),
+            "roi_p90": float(np.percentile(totals, 90)),
+            "share_below_realized": float((totals < self.realized / self.cost).mean()),
+        }
+
     def as_dict(self) -> dict:
         return {
             "strategy": self.strategy, "rounds": self.rounds, "cost": self.cost,
+            "model_spread": self.spread(),
             "realized_return": self.realized,
             "realized_roi": self.realized / self.cost if self.cost else 0,
             "expected_roi": self.expected / self.cost if self.cost else 0,
+            "realized_roi_10_12": (self.realized - self.realized13) / self.cost if self.cost else 0,
+            "expected_roi_10_12": (self.expected - self.expected13) / self.cost if self.cost else 0,
+            "expected_roi_13": self.expected13 / self.cost if self.cost else 0,
+            "hit13_draws": self.hit13_draws,
             "rounds_with_10plus": self.hits[10], "rounds_with_11plus": self.hits[11],
             "rounds_with_12plus": self.hits[12], "rounds_with_13": self.hits[13],
             "best_win": self.best_win,
@@ -131,6 +157,7 @@ def run_real(draws: list[Draw], hist: list[HistMatch], strategies: list[Strategy
     rng = np.random.default_rng(seed)
     results = {s.name: RealResult(s.name) for s in strategies}
     pool_check = {k: [] for k in (10, 11, 12, 13)}
+    amount_check = {k: [] for k in (10, 11, 12, 13)}
     value_of_correct = []
     used = linked_events = 0
     streck_vs_truth = []  # (p_true, p_folk, utfall) per tecken, för att se var folket har fel
@@ -167,6 +194,19 @@ def run_real(draws: list[Draw], hist: list[HistMatch], strategies: list[Strategy
         for k in pool_check:
             actual_w = d.payouts.get(k, (0, 0))[0]
             pool_check[k].append((pred[k], actual_w))
+        # Förutsagd utdelning per rad (med 15-kronorsregeln) mot faktisk utdelning.
+        pot = d.turnover_sek * PoolParams().payout_ratio
+        moved = 0.0
+        amounts = {}
+        for k in (10, 11, 12):
+            a = pot * PoolParams().share(k) / max(pred[k], 1.0)
+            if a < 15:
+                moved += pot * PoolParams().share(k)
+                a = 0.0
+            amounts[k] = a
+        amounts[13] = (pot * PoolParams().share(13) + moved) / max(pred[13], 1.0)
+        for k, a in amounts.items():
+            amount_check[k].append((a, d.payouts.get(k, (0, 0.0))[1]))
         value_of_correct.append(float(np.prod(p_true[idx, outcome[0]] / p_folk[idx, outcome[0]])))
 
         vm = [Match(i + 1, e.home, e.away, list(p_true[i]), list(p_folk[i])) for i, e in enumerate(d.events)]
@@ -179,12 +219,20 @@ def run_real(draws: list[Draw], hist: list[HistMatch], strategies: list[Strategy
             picks = np.array([[sg in p for sg in SIGNS] for p in system.picks])
             own = own_rows_by_correct(picks[idx, outcome], picks.sum(axis=1))[0]
             won = sum(own[k] * d.payouts.get(k, (0, 0.0))[1] for k in (10, 11, 12, 13))
-            exp_ret, _, _ = system_return(sim_out, p_folk, picks, params)
+            exp_ret, exp13, _ = system_return(sim_out, p_folk, picks, params)
             r = results[s.name]
             r.rounds += 1
             r.cost += system.rows
             r.realized += won
             r.expected += float(exp_ret.mean())
+            r.expected13 += float(exp13.mean())
+            r.sim_returns.append(exp_ret)
+            r.real_returns.append(won)
+            won13 = own[13] * d.payouts.get(13, (0, 0.0))[1]
+            r.realized13 += won13
+            if own[13] > 0:
+                r.hit13_draws.append({"draw": d.number, "row": d.correct_row, "payout": won13,
+                                      "winners": d.payouts.get(13, (0, 0))[0]})
             r.best_win = max(r.best_win, won)
             best = max((k for k in range(13, 9, -1) if own[k] > 0), default=0)
             for k in (10, 11, 12, 13):
@@ -196,9 +244,14 @@ def run_real(draws: list[Draw], hist: list[HistMatch], strategies: list[Strategy
     pool_summary = {}
     for k, pairs in pool_check.items():
         ratios = [a / p for p, a in pairs if p > 0.5 and a > 0]
+        am = amount_check[k]
+        zero_agree = sum((p == 0) == (a == 0) for p, a in am) / len(am) if am else None
+        amt_ratios = [a / p for p, a in am if p > 0 and a > 0]
         pool_summary[k] = {
             "median_actual_over_predicted": float(np.median(ratios)) if ratios else None,
             "draws": len(ratios),
+            "payout_median_actual_over_predicted": float(np.median(amt_ratios)) if amt_ratios else None,
+            "zero_payout_agreement": zero_agree,
         }
 
     # Folkets fel: hur ofta slår tecknet in, grupperat på värdekvot.

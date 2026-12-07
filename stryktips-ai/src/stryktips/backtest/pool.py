@@ -4,7 +4,9 @@ Antaganden (Stryktipset enligt offentliga sammanställningar, kontrollera mot Sv
 - radpris 1 kr, 65 % av omsättningen betalas tillbaka
 - vinstpotten fördelas 13 rätt 40 %, 12 rätt 15 %, 11 rätt 12 %, 10 rätt 25 % (8 % till fond)
 - folkets rader är oberoende per match och följer streckprocenten
-- jackpottar, miljongaranti och minsta utdelning per vinstgrupp ingår inte
+- en vinstgrupp som skulle ge under 15 kr per rad betalas inte ut, pengarna går till 13 rätt
+  (syns tydligt i Svenska Spels utdelningsdata, t.ex. omgång 4703)
+- jackpottar och miljongaranti ingår inte
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ class PoolParams:
     turnover_sek: float = 45_000_000
     payout_ratio: float = PAYOUT_RATIO
     shares: dict | None = None
+    min_payout: float = 15.0
 
     def share(self, k: int) -> float:
         return (self.shares or SHARES).get(k, 0.0)
@@ -78,11 +81,14 @@ def system_return(
     own = own_rows_by_correct(hit, picks.sum(axis=1))
     pot = params.turnover_sek * params.payout_ratio
     ret = np.zeros(S)
-    ret13 = np.zeros(S)
-    for k in (10, 11, 12, 13):
+    moved = np.zeros(S)  # pengar från grupper under minsta utdelning, flyttas till 13 rätt
+    for k in (10, 11, 12):
         winners = folk[:, k] + own[:, k]
         per_row = np.where(winners > 0, pot * params.share(k) / np.maximum(winners, 1e-9), 0.0)
-        ret += own[:, k] * per_row
-        if k == 13:
-            ret13 = own[:, k] * per_row
-    return ret, ret13, own
+        too_low = per_row < params.min_payout
+        moved += np.where(too_low, pot * params.share(k), 0.0)
+        ret += own[:, k] * np.where(too_low, 0.0, per_row)
+    winners13 = folk[:, 13] + own[:, 13]
+    per_row13 = np.where(winners13 > 0, (pot * params.share(13) + moved) / np.maximum(winners13, 1e-9), 0.0)
+    ret13 = own[:, 13] * per_row13
+    return ret + ret13, ret13, own

@@ -186,7 +186,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
     <div class="bars" id="vbars"></div>
    </div>
    <div>
-    <h3>Strategier, 96 rader per omgång</h3>
+    <h3>Strategier, högst 96 rader per omgång</h3>
     <div class="scroll"><table id="bttable"></table></div>
     <p class="small" id="btnote"></p>
    </div>
@@ -377,10 +377,10 @@ function renderBacktest(){
   const maxP = Math.max(...B.value_bins.map(b => Math.max(b.p_folk, b.actual, b.p_true)));
   $("vbars").innerHTML = B.value_bins.map(b => `<div class="bar"><span class="lab">${esc(b.range.replace("-", "–").replace(".", ",").replace(".", ","))}<br><span class="small">${fmt(b.n)} tecken</span></span><span class="track"><i class="f" style="width:${100*b.p_folk/maxP}%"></i><i class="a" style="width:${100*b.actual/maxP}%"></i><i class="t" style="width:${100*b.p_true/maxP}%"></i><span class="small">streck ${pct(b.p_folk)} · utfall ${pct(b.actual)} · odds ${pct(b.p_true)}</span></span></div>`).join("");
   const cls = x => x >= 1 ? "pos" : "neg";
-  $("bttable").innerHTML = `<thead><tr><th>Strategi</th><th>Insats</th><th>Vinst</th><th>Faktisk</th><th>Modell</th><th>12+</th><th>13</th></tr></thead><tbody>${
-    B.results.map(r => `<tr><td>${esc(r.strategy)}</td><td>${fmt(r.cost)}</td><td>${fmt(r.realized_return)}</td><td class="${cls(r.realized_roi)}">${pct(r.realized_roi)}</td><td class="${cls(r.expected_roi)}">${pct(r.expected_roi)}</td><td>${r.rounds_with_12plus}</td><td>${r.rounds_with_13}</td></tr>`).join("")}</tbody>`;
+  $("bttable").innerHTML = `<thead><tr><th>Strategi</th><th>Insats</th><th>Vinst</th><th>Faktisk</th><th>Modell, medel</th><th>Modell, typiskt</th><th>12+</th></tr></thead><tbody>${
+    B.results.map(r => `<tr><td>${esc(r.strategy)}</td><td>${fmt(r.cost)}</td><td>${fmt(r.realized_return)}</td><td class="${cls(r.realized_roi)}">${pct(r.realized_roi)}</td><td class="${cls(r.expected_roi)}">${pct(r.expected_roi)}</td><td class="${cls(r.model_spread.roi_median)}">${pct(r.model_spread.roi_median)}<br><span class="small">${pct(r.model_spread.roi_p10)}–${pct(r.model_spread.roi_p90)}</span></td><td>${r.rounds_with_12plus}</td></tr>`).join("")}</tbody>`;
   const pc = B.pool_model_check;
-  $("btnote").textContent = `Faktisk = verklig utdelning delat med insats. Modell = förväntad återbetalning om oddsen stämmer, med poolmodellen. Poolmodellen förutsäger antalet vinnare rätt inom några procent (faktiskt/förutsagt, median: 10 rätt ${fmt(pc["10"].median_actual_over_predicted,2)}, 13 rätt ${fmt(pc["13"].median_actual_over_predicted,2)}).`;
+  $("btnote").textContent = `Andel av insatsen som kom tillbaka. Faktisk = verklig utdelning. Modell, medel = förväntat värde om oddsen stämmer. Modell, typiskt = medianutfallet för ${fmt(B.draws_used)} omgångar, med 10–90 %-intervall under. Medel och typiskt skiljer sig för att vinsten kommer från sällsynta storvinster. Poolmodellen träffar den faktiska utdelningen inom några procent (10 rätt ${fmt(pc["10"].payout_median_actual_over_predicted,2)}, 12 rätt ${fmt(pc["12"].payout_median_actual_over_predicted,2)} faktisk/förutsagd).`;
   if (BACKTEST.caveat){ $("caveat").textContent = BACKTEST.caveat; $("caveat").hidden = false }
 }
 

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stryktipsanalys</title>
+<meta name="claude:search" content="Ett analysverktyg för Stryktipset som jämför verklig sannolikhet från odds med folkets streckprocent och bygger ett system inom en radbudget. Man klistrar in en omgång, ställer in budget och värdevikt, och ser en kupong där varje tecken färgas efter värdekvot och de valda tecknen är markerade. Under kupongen visas en backtest på riktiga omgångar. Liknar en tipskupong kombinerad med en kalkylator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a money tool, newspaper graphics desk precision
+   IDEA the paper pools coupon: 13 rows of 1 X 2 boxes, the chosen ones crossed in ink
+   PICTURE the coupon itself, each box tinted by value (teal underplayed, claret overplayed)
+   COLOUR pale pink ground, ink, teal for value, claret for overplayed; night is deep brown
+   TYPE Libre Franklin 800 for titles and figures, Libre Franklin for text
+   LAYOUT coupon left, result figures and controls right; phone: title, coupon, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fff,#261d19);--ink:light-dark(#1a1817,#f3ebe6);--mute:light-dark(#5e5450,#b5a8a1);--line:light-dark(#e9cfc7,#3e322c);--teal:light-dark(#0d7680,#4fb3bc);--claret:light-dark(#990f3d,#e0567f);--field:light-dark(#fff7f4,#2e2420)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+h3{font-size:18px;margin:22px 0 8px}
+p{max-width:68ch;margin:8px 0}
+.lede{color:var(--mute);margin-top:10px}
+.small{font-size:13px;color:var(--mute)}
+.tool{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+.coupon{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 14px 12px}
+.chead,.crow{display:grid;grid-template-columns:28px minmax(0,1fr) repeat(3,minmax(64px,82px));gap:6px;align-items:center}
+.chead{font-size:13px;color:var(--mute);padding:4px 0 6px;border-bottom:2px solid var(--ink)}
+.chead span:nth-child(n+3){text-align:center;font-weight:800;color:var(--ink);font-size:16px}
+.crow{padding:6px 0;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}
+.nr{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;padding-right:4px}
+.mt{line-height:1.25}
+.mt b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt small{font-size:13px;color:var(--mute)}
+.box{position:relative;height:52px;border:1.5px solid var(--line);border-radius:4px;background:var(--field);display:grid;place-items:center;align-content:center;cursor:pointer;font:inherit;color:var(--ink);padding:0;transition:transform .12s}
+.box:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.box:active{transform:scale(.96)}
+.box .v{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;line-height:1}
+.box .pp{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2;margin-top:3px}
+.box.on{border:2.5px solid var(--ink)}
+.box.on::after{content:"";position:absolute;inset:6px;background:linear-gradient(45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%);opacity:.14;pointer-events:none}
+.box.lock-in{box-shadow:inset 0 0 0 3px var(--teal)}
+.box.lock-out{opacity:.35;text-decoration:line-through}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:10px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.panel{display:grid;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px}
+.big{font-weight:800;font-size:clamp(36px,5vw,52px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-top:14px}
+.figs div{border-top:1px solid var(--line);padding-top:6px}
+.figs b{display:block;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.figs span{font-size:13px;color:var(--mute)}
+.row{font:600 15px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.04em;overflow-wrap:anywhere;margin-top:12px;padding:8px 10px;background:var(--field);border-radius:4px}
+label{display:block;font-weight:600;font-size:15px}
+.ctl{margin-bottom:14px}
+.ctl .top{display:flex;justify-content:space-between;gap:8px}
+.ctl output{font-weight:800;font-variant-numeric:tabular-nums}
+.ctl .hint{font-size:13px;color:var(--mute)}
+input[type=range]{width:100%;height:44px;accent-color:var(--teal);margin:0}
+select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+select{width:100%;min-height:44px;padding:8px;border:1.5px solid var(--line);border-radius:4px;background:var(--field)}
+textarea{width:100%;min-height:220px;padding:10px;border:1.5px solid var(--line);border-radius:4px;background:var(--field);font:14px/1.45 ui-monospace,Menlo,monospace}
+.btn{min-height:44px;padding:8px 16px;border-radius:4px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.msg{font-size:14px;margin-top:8px;min-height:1.4em}
+.msg.err{color:var(--claret)}
+.data{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+code{font:13.5px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:var(--field);padding:1px 4px;border-radius:3px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+.pos{color:var(--teal);font-weight:600}
+.neg{color:var(--claret);font-weight:600}
+.bars{display:grid;gap:10px;margin-top:10px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center}
+.bar .lab{font-size:14px;font-variant-numeric:tabular-nums}
+.track{display:grid;gap:3px}
+.track i{display:block;height:12px;border-radius:2px}
+.track .f{background:var(--claret)}
+.track .a{background:var(--teal)}
+.track .t{background:var(--ink);height:3px;opacity:.75}
+.bt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.note{border-left:3px solid var(--claret);padding:4px 12px;margin:14px 0;max-width:72ch}
+@media(max-width:860px){.tool,.data,.bt{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.chead,.crow{grid-template-columns:22px repeat(3,minmax(0,1fr));row-gap:4px}.chead span:nth-child(2){display:none}.chead span:nth-child(3){grid-column-start:2}.mt{grid-column:2/-1}.crow>.box:nth-child(3){grid-column-start:2}.nr{grid-row:1/3;align-self:start;padding-top:2px}.box{height:50px}.mt small{display:inline;margin-left:6px}.mt b{display:inline}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.box{transition:none}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+ <div class="wrap">
+  <h1>Stryktipsanalys: spela det folket glömmer</h1>
+  <p class="lede">Verklig sannolikhet från odds jämförs med folkets streck. Tecken med värdekvot över 1 är underspelade och ger mer betalt när de slår in. Klicka på en ruta för att låsa tecknet, klicka igen för att utesluta det.</p>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <p class="small" id="src"></p>
+  <div class="tool">
+   <section class="coupon" aria-label="Kupong">
+    <div class="chead"><span></span><span>Match · värdekvot, verklig/folket %</span><span>1</span><span>X</span><span>2</span></div>
+    <div id="rows"></div>
+    <div class="legend">
+     <span><i class="sw" style="background:color-mix(in srgb,var(--teal) 55%,var(--field))"></i>underspelat</span>
+     <span><i class="sw" style="background:color-mix(in srgb,var(--claret) 45%,var(--field))"></i>överspelat</span>
+     <span><i class="sw" style="border:2.5px solid var(--ink)"></i>i systemet</span>
+     <span><i class="sw" style="box-shadow:inset 0 0 0 3px var(--teal);border:1px solid var(--line)"></i>låst</span>
+    </div>
+   </section>
+
+   <aside class="panel">
+    <div class="card" aria-live="polite">
+     <div class="small">Chans till 13 rätt</div>
+     <div class="big" id="p13">–</div>
+     <div class="figs">
+      <div><b id="nrows">–</b><span>rader, 1 kr per rad</span></div>
+      <div><b id="sval">–</b><span>värdekvot om det träffar</span></div>
+      <div><b id="pay">–</b><span>uppskattad 13-rättsutdelning, mest sannolika rad i systemet</span></div>
+      <div><b id="ev">–</b><span>förväntad återbetalning från 13 rätt per insatt krona</span></div>
+     </div>
+     <div class="row" id="sys">–</div>
+     <div class="btns"><button class="btn ghost" id="copy" type="button">Kopiera systemet</button><button class="btn ghost" id="unlock" type="button">Ta bort lås</button></div>
+     <div class="msg" id="copymsg"></div>
+    </div>
+    <div class="card">
+     <div class="ctl"><div class="top"><label for="budget">Max antal rader</label><output id="budgetv"></output></div>
+      <input type="range" id="budget" min="0" max="10" step="1" value="7"></div>
+     <div class="ctl"><div class="top"><label for="vw">Värdevikt</label><output id="vwv"></output></div>
+      <input type="range" id="vw" min="0" max="3" step="0.25" value="1">
+      <div class="hint">0 = träffa så ofta som möjligt, 3 = jaga skrällar folket missat</div></div>
+     <div class="ctl"><div class="top"><label for="minv">Lägsta värdekvot för gardering</label><output id="minvv"></output></div>
+      <input type="range" id="minv" min="0" max="1.2" step="0.05" value="0.85"></div>
+     <div class="ctl"><label for="method">Ta bort bolagets marginal med</label>
+      <select id="method"><option value="power">Power-metoden (rekommenderad)</option><option value="shin">Shins metod</option><option value="proportional">Proportionellt</option></select></div>
+     <div class="ctl" style="margin-bottom:0"><div class="top"><label for="turn">Omsättning</label><output id="turnv"></output></div>
+      <input type="range" id="turn" min="10" max="120" step="5" value="35"></div>
+    </div>
+   </aside>
+  </div>
+ </div>
+</main>
+
+<section class="band" style="background:var(--paper)">
+ <div class="wrap data">
+  <div>
+   <h2>Klistra in en omgång</h2>
+   <p>Två format fungerar: JSON direkt från Svenska Spel, eller CSV med egna odds (till exempel Pinnacle). Streck och odds kan också redigeras direkt i CSV-texten.</p>
+   <textarea id="input" spellcheck="false" aria-label="Omgångsdata"></textarea>
+   <div class="btns"><button class="btn" id="load" type="button">Läs in</button><button class="btn ghost" id="reset" type="button">Återställ exemplet</button></div>
+   <div class="msg" id="loadmsg"></div>
+  </div>
+  <div>
+   <h3 style="margin-top:0">Från Svenska Spel</h3>
+   <p>Öppna adressen i webbläsaren, markera allt och klistra in:</p>
+   <p><code>https://api.www.svenskaspel.se/draw/1/stryktipset/draws</code></p>
+   <p class="small">Ger öppna omgångar. En viss omgång: lägg till <code>/4982</code>. Ändpunkten är inofficiell och kan ändras. Sidan kan inte hämta själv, eftersom artefakter inte får anropa andra webbplatser.</p>
+   <h3>CSV</h3>
+   <p><code>nr,hemma,borta,odds_1,odds_x,odds_2,streck_1,streck_x,streck_2</code></p>
+   <p class="small">Flera bolag: <code>odds_pinnacle_1</code>, <code>odds_unibet_1</code> och så vidare. Medelvärdet av bolagen används, Pinnacle viktas tre gånger. Streck i procent.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="backtest">
+ <div class="wrap">
+  <h2 id="bttitle">Backtest på riktiga omgångar</h2>
+  <p class="lede" id="btlede"></p>
+  <div class="bt">
+   <div>
+    <h3>Folket överspelar favoriter</h3>
+    <p class="small">Alla tecken, grupperade efter värdekvot. Röd = folkets streck, grön = hur ofta tecknet faktiskt slog in, svart streck = verklig sannolikhet från odds.</p>
+    <div class="bars" id="vbars"></div>
+   </div>
+   <div>
+    <h3>Strategier, högst 96 rader per omgång</h3>
+    <div class="scroll"><table id="bttable"></table></div>
+    <p class="small" id="btnote"></p>
+   </div>
+  </div>
+  <div class="note" id="caveat" hidden></div>
+ </div>
+</section>
+
+<script>
+{
+const BACKTEST = /*BACKTEST*/{"real": {"draws_used": 257, "first_draw": 4700, "last_draw": 4982, "events_with_pinnacle": 1900, "events_total": 3341, "pool_model_check": {"10": {"median_actual_over_predicted": 1.0054921054888644, "draws": 257, "payout_median_actual_over_predicted": 1.0178524402569051, "zero_payout_agreement": 0.9922178988326849}, "11": {"median_actual_over_predicted": 0.9874636198514308, "draws": 257, "payout_median_actual_over_predicted": 1.0511494906571897, "zero_payout_agreement": 0.980544747081712}, "12": {"median_actual_over_predicted": 0.9862544427218801, "draws": 257, "payout_median_actual_over_predicted": 1.0139241201076648, "zero_payout_agreement": 1.0}, "13": {"median_actual_over_predicted": 0.9398822133361641, "draws": 242, "payout_median_actual_over_predicted": 1.1595237153689788, "zero_payout_agreement": 0.9494163424124513}}, "value_bins": [{"range": "0.00-0.80", "n": 441, "p_true": 0.3894174409101787, "p_folk": 0.5110884353741497, "actual": 0.3877551020408163}, {"range": "0.80-0.95", "n": 2697, "p_true": 0.44135607021730244, "p_folk": 0.5000593251761216, "actual": 0.44011865035224323}, {"range": "0.95-1.05", "n": 2218, "p_true": 0.3560407728410926, "p_folk": 0.3577141568981064, "actual": 0.3408476104598738}, {"range": "1.05-1.20", "n": 2222, "p_true": 0.2874352794946894, "p_folk": 0.2578577857785779, "actual": 0.29792979297929795}, {"range": "1.20-1.50", "n": 1791, "p_true": 0.24046454556585908, "p_folk": 0.18333333333333335, "actual": 0.25404801786711334}, {"range": ">1.50", "n": 654, "p_true": 0.1832996343659782, "p_folk": 0.1104434250764526, "actual": 0.16819571865443425}], "results": [{"strategy": "Säker (värdevikt 0)", "rounds": 257, "cost": 20532.0, "model_spread": {"roi_p10": 0.17594393199242925, "roi_median": 0.39730675929979664, "roi_p90": 0.8424927358467497, "share_below_realized": 0.09425}, "realized_return": 3572.0, "realized_roi": 0.17397233586596533, "expected_roi": 0.46248198681298675, "realized_roi_10_12": 0.17397233586596533, "expected_roi_10_12": 0.21284357334849707, "expected_roi_13": 0.24963841346448967, "rounds_with_10plus": 96, "rounds_with_11plus": 46, "rounds_with_12plus": 15, "rounds_with_13": 0, "best_win": 335.0}, {"strategy": "Balans (värdevikt 1)", "rounds": 257, "cost": 20319.0, "model_spread": {"roi_p10": 0.29706660510813654, "roi_median": 0.6622560473449568, "roi_p90": 2.5949276520744218, "share_below_realized": 0.1685}, "realized_return": 7239.0, "realized_roi": 0.35626753285102614, "expected_roi": 1.3812339911321891, "realized_roi_10_12": 0.35626753285102614, "expected_roi_10_12": 0.5754129599238453, "expected_roi_13": 0.8058210312083439, "rounds_with_10plus": 77, "rounds_with_11plus": 30, "rounds_with_12plus": 7, "rounds_with_13": 0, "best_win": 2915.0}, {"strategy": "Värde (värdevikt 2)", "rounds": 257, "cost": 20973.0, "model_spread": {"roi_p10": 0.2151477826780274, "roi_median": 0.5814143107152947, "roi_p90": 3.150625140365694, "share_below_realized": 0.27175}, "realized_return": 7348.0, "realized_roi": 0.350355218614409, "expected_roi": 2.0247593216534376, "realized_roi_10_12": 0.350355218614409, "expected_roi_10_12": 0.9484324147375058, "expected_roi_13": 1.076326906915932, "rounds_with_10plus": 49, "rounds_with_11plus": 18, "rounds_with_12plus": 2, "rounds_with_13": 0, "best_win": 2637.0}, {"strategy": "Hårt värde (värdevikt 3)", "rounds": 257, "cost": 21252.0, "model_spread": {"roi_p10": 0.09856278217536926, "roi_median": 0.33721460759707356, "roi_p90": 2.28720806189039, "share_below_realized": 0.45725}, "realized_return": 6353.0, "realized_roi": 0.2989365706757011, "expected_roi": 2.126859265614091, "realized_roi_10_12": 0.1380575945793337, "expected_roi_10_12": 1.0276136311862794, "expected_roi_13": 1.0992456344278119, "rounds_with_10plus": 17, "rounds_with_11plus": 7, "rounds_with_12plus": 1, "rounds_with_13": 1, "best_win": 3937.0}]}, "caveat": "Ingen strategi gick med vinst på de här omgångarna. Det faktiska utfallet ligger ändå inom vad modellen väntar sig, så fem år räcker inte för att avgöra om värdespel lönar sig: en enda 13-rättsträff kan ändra allt. Det som är säkert är att folket överspelar favoriter och underspelar skrällar. Spela för pengar du har råd att förlora."}/*END*/;
+const EXAMPLE_LABEL = "Exempel: Stryktipset omgång 4982, 5 december 2026. Svenska Spels startodds och folkets slutliga streck.";
+const EXAMPLE = `nr,hemma,borta,odds_1,odds_x,odds_2,streck_1,streck_x,streck_2
+1,Brentford,Manchester City,3.70,4.00,1.96,26,25,49
+2,Manchester United,Coventry,1.49,5.10,6.00,62,22,16
+3,Aston Villa,Crystal Palace,1.66,4.25,5.20,65,21,14
+4,Leeds,Ipswich,1.54,4.40,6.25,75,17,8
+5,Nottingham,Brighton,2.85,3.65,2.45,30,27,43
+6,Bournemouth,Hull,1.40,5.10,8.00,77,15,8
+7,Cardiff,Lincoln,1.76,4.10,4.50,60,23,17
+8,Charlton,Birmingham,4.10,3.60,1.96,19,25,56
+9,Norwich,Wrexham,1.88,3.85,4.20,54,26,20
+10,Portsmouth,West Bromwich,3.15,3.40,2.38,22,28,50
+11,Stoke,Queens Park Rangers,2.55,3.50,2.80,40,31,29
+12,Wolverhampton,Southampton,1.82,4.00,4.30,57,24,19
+13,Peterborough,Oxford,2.48,3.65,2.60,27,27,46`;
+const S = ["1","X","2"];
+const BUDGETS = [1,2,4,8,16,24,48,96,192,288,576];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (x, d=0) => x.toLocaleString("sv-SE", {minimumFractionDigits:d, maximumFractionDigits:d});
+const pct = (x, d=0) => fmt(100*x, d) + " %";
+
+// --- odds -> sannolikheter (samma metoder som odds.py) ---
+function bisect(f, lo, hi){ let flo=f(lo); for(let i=0;i<200;i++){ const m=(lo+hi)/2, fm=f(m); if(Math.abs(fm)<1e-12) return m; if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m } return (lo+hi)/2 }
+function fair(odds, method){
+  const q = odds.map(o => 1/o), s = q.reduce((a,b)=>a+b,0);
+  if (method === "proportional" || Math.abs(s-1) < 1e-12) return q.map(x => x/s);
+  if (method === "power"){ const k = bisect(k => q.reduce((a,x)=>a+x**k,0)-1, 0.01, 10); const p=q.map(x=>x**k), t=p.reduce((a,b)=>a+b,0); return p.map(x=>x/t) }
+  const pr = z => q.map(x => (Math.sqrt(z*z + 4*(1-z)*x*x/s) - z) / (2*(1-z)));
+  const z = bisect(z => pr(z).reduce((a,b)=>a+b,0)-1, 0, 0.5); const p = pr(z), t=p.reduce((a,b)=>a+b,0); return p.map(x=>x/t);
+}
+
+// --- systembygge (samma logik som value.py) ---
+const val = (m,i) => m.pt[i] / Math.max(m.pf[i], 1e-4);
+const rowsOf = picks => picks.reduce((a,p)=>a*p.size,1);
+const hitP = (ms,picks) => ms.reduce((a,m,i)=>a*[...picks[i]].reduce((s,x)=>s+m.pt[S.indexOf(x)],0),1);
+function sysVal(ms,picks){ let t=1; ms.forEach((m,i)=>{ const ix=[...picks[i]].map(x=>S.indexOf(x)); const c=ix.reduce((a,j)=>a+m.pt[j],0); t*=ix.reduce((a,j)=>a+m.pt[j]*val(m,j),0)/c }); return t }
+function build(ms, maxRows, minV, w, locks){
+  const picks = ms.map((m,mi) => {
+    const L = locks[mi] || {};
+    const forced = S.filter(s => L[s]==="in");
+    if (forced.length) return new Set(forced);
+    const allowed = [0,1,2].filter(i => L[S[i]]!=="out");
+    const best = allowed.reduce((b,i) => m.pt[i]*val(m,i)**w > m.pt[b]*val(m,b)**w ? i : b, allowed[0] ?? 0);
+    return new Set([S[best]]);
+  });
+  const obj = p => Math.log(hitP(ms,p)) + w*Math.log(sysVal(ms,p));
+  let cur = obj(picks);
+  for(;;){
+    let bg=0, mv=null, bo=cur;
+    ms.forEach((m,mi) => {
+      const ch=picks[mi], n=ch.size, L=locks[mi]||{};
+      if (n===3 || rowsOf(picks)/n*(n+1) > maxRows) return;
+      S.forEach((s,i) => {
+        if (ch.has(s) || L[s]==="out" || (val(m,i) < minV && L[s]!=="in")) return;
+        ch.add(s); const o = obj(picks); ch.delete(s);
+        const g = (o-cur)/Math.log((n+1)/n);
+        if (g > bg){ bg=g; mv=[mi,s]; bo=o }
+      });
+    });
+    if (!mv) break;
+    picks[mv[0]].add(mv[1]); cur = bo;
+  }
+  return picks;
+}
+
+// --- inläsning ---
+function num(s){ return parseFloat(String(s).replace(/\s/g,"").replace(",", ".")) }
+function parseCSV(text, method){
+  const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
+  const head = lines[0].split(/[;,\t]/).map(h => h.trim().toLowerCase());
+  const books = {};
+  head.forEach((h,i) => { const m = h.match(/^odds_(?:([a-z0-9]+)_)?([1x2])$/); if (m){ (books[m[1]||""] ??= {})[m[2]] = i } });
+  const bk = Object.entries(books).filter(([,v]) => v["1"]!=null && v.x!=null && v["2"]!=null);
+  const col = n => head.indexOf(n);
+  for (const n of ["nr","hemma","borta","streck_1","streck_x","streck_2"]) if (col(n) < 0) throw new Error("Kolumnen " + n + " saknas");
+  if (!bk.length) throw new Error("Hittar inga oddskolumner (odds_1, odds_x, odds_2)");
+  return lines.slice(1).map(l => {
+    const c = l.split(/[;,\t]/).map(x => x.trim());
+    let acc=[0,0,0], wsum=0;
+    for (const [b,ix] of bk){
+      const o = [ix["1"],ix.x,ix["2"]].map(i => num(c[i]));
+      if (o.some(x => !(x > 1))) continue;
+      const w = b === "pinnacle" ? 3 : 1; fair(o, method).forEach((p,i) => acc[i] += w*p); wsum += w;
+    }
+    if (!wsum) throw new Error("Match " + c[col("nr")] + " saknar giltiga odds");
+    const st = ["streck_1","streck_x","streck_2"].map(n => num(c[col(n)])); const ss = st.reduce((a,b)=>a+b,0);
+    return {nr:+c[col("nr")], home:c[col("hemma")], away:c[col("borta")], league:"", pt:acc.map(x=>x/wsum), pf:st.map(x=>x/ss)};
+  }).sort((a,b)=>a.nr-b.nr);
+}
+function parseSS(obj, method){
+  const draw = obj.draw || (obj.draws && obj.draws[0]) || obj;
+  if (!draw || !draw.drawEvents) throw new Error("Hittar ingen omgång i JSON-texten");
+  const ms = draw.drawEvents.map(e => {
+    const sf = e.svenskaFolket || {}, so = e.startOdds || e.odds || {};
+    const st = [sf.one, sf.x, sf.two].map(num), od = [so.one, so.x, so.two].map(num);
+    if (st.some(isNaN)) throw new Error("Streck saknas för match " + e.eventNumber);
+    if (od.some(x => !(x > 1))) throw new Error("Odds saknas för match " + e.eventNumber);
+    const ps = (e.match && e.match.participants) || [];
+    const [h,a] = (e.eventDescription || " - ").split(" - ");
+    const ss = st.reduce((x,y)=>x+y,0);
+    return {nr:e.eventNumber, home:(ps.find(p=>p.type==="home")||{}).name || h, away:(ps.find(p=>p.type==="away")||{}).name || a,
+            league:(e.match && e.match.league && e.match.league.name) || "", pt:fair(od, method), pf:st.map(x=>x/ss)};
+  });
+  return {ms, label: (draw.regCloseDescription || ("Omgång " + draw.drawNumber)) + ". Svenska Spels odds och aktuella streck.", turnover: num(draw.currentNetSale)};
+}
+
+// --- tillstånd och rendering ---
+let ms = [], locks = {}, label = EXAMPLE_LABEL, raw = EXAMPLE;
+function load(text, quiet){
+  const method = $("method").value;
+  try {
+    const t = text.trim(); let res;
+    if (t.startsWith("{")) { res = parseSS(JSON.parse(t), method); if (res.turnover > 0){ $("turn").value = Math.min(120, Math.max(10, Math.round(res.turnover/5e6)*5)) } }
+    else res = {ms: parseCSV(t, method), label: t === EXAMPLE.trim() ? EXAMPLE_LABEL : "Egen omgång från CSV."};
+    if (res.ms.length !== 13) throw new Error("Hittade " + res.ms.length + " matcher, Stryktipset har 13");
+    ms = res.ms; label = res.label; raw = text; locks = {};
+    if (!quiet){ $("loadmsg").className = "msg"; $("loadmsg").textContent = "Inläst: 13 matcher." }
+    try { localStorage.setItem("stryk-input", text) } catch(e) {}
+    render();
+  } catch (e) { $("loadmsg").className = "msg err"; $("loadmsg").textContent = "Kunde inte läsa: " + e.message }
+}
+function tint(v){
+  if (v >= 1) { const k = Math.min(1,(v-1)/0.6); return `color-mix(in srgb,var(--teal) ${Math.round(12+48*k)}%,var(--field))` }
+  const k = Math.min(1,(1-v)/0.35); return `color-mix(in srgb,var(--claret) ${Math.round(6+40*k)}%,var(--field))`;
+}
+function render(){
+  const budget = BUDGETS[+$("budget").value], w = +$("vw").value, minV = +$("minv").value, turn = +$("turn").value*1e6;
+  $("budgetv").textContent = budget; $("vwv").textContent = fmt(w,2); $("minvv").textContent = fmt(minV,2); $("turnv").textContent = fmt(turn/1e6) + " mkr";
+  $("src").textContent = label;
+  const picks = build(ms, budget, minV, w, locks);
+  $("rows").innerHTML = ms.map((m,mi) => `<div class="crow"><span class="nr">${m.nr}</span><span class="mt"><b>${esc(m.home)} – ${esc(m.away)}</b>${m.league?`<small>${esc(m.league)}</small>`:""}</span>${
+    S.map((s,i) => { const v=val(m,i), L=(locks[mi]||{})[s];
+      return `<button type="button" class="box${picks[mi].has(s)?" on":""}${L?" lock-"+L:""}" style="background:${tint(v)}" data-m="${mi}" data-s="${s}" aria-pressed="${picks[mi].has(s)}" aria-label="Match ${m.nr} tecken ${s}, värdekvot ${fmt(v,2)}"><span class="v">${fmt(v,2)}</span><span class="pp">${fmt(100*m.pt[i])}/${fmt(100*m.pf[i])}</span></button>` }).join("")
+  }</div>`).join("");
+  const n = rowsOf(picks), p = hitP(ms,picks), sv = sysVal(ms,picks);
+  const likely = picks.map((p,i) => [...p].reduce((b,x)=> ms[i].pt[S.indexOf(x)] > ms[i].pt[S.indexOf(b)] ? x : b));
+  const share = likely.reduce((a,x,i)=>a*ms[i].pf[S.indexOf(x)],1);
+  const pot13 = turn*0.65*0.40;
+  const payLikely = pot13/(turn*share+1);
+  // Förväntad 13-rättsåterbetalning: summa över systemets rader av P(rad) * utdelning(rad)
+  let ev = 0;
+  let acc=[{p:1,f:1}]; ms.forEach((m,i)=>{ const nx=[]; for(const a of acc) for(const s of picks[i]){ const j=S.indexOf(s); nx.push({p:a.p*m.pt[j], f:a.f*m.pf[j]}) } acc=nx });
+  for (const r of acc) ev += r.p * pot13/(turn*r.f+1);
+  $("p13").textContent = p >= 0.001 ? pct(p,2) : "1 på " + fmt(Math.round(1/p));
+  $("nrows").textContent = fmt(n);
+  $("sval").textContent = fmt(sv,2);
+  $("sval").className = sv >= 1 ? "pos" : "neg";
+  $("pay").textContent = fmt(Math.round(payLikely/1000)*1000) + " kr";
+  $("ev").textContent = fmt(ev/n,2) + " kr";
+  $("sys").textContent = picks.map((p,i)=>(i+1)+":"+S.filter(s=>p.has(s)).join("")).join("  ");
+}
+
+$("rows").addEventListener("click", e => {
+  const b = e.target.closest(".box"); if (!b) return;
+  const mi = +b.dataset.m, s = b.dataset.s, L = (locks[mi] ??= {});
+  L[s] = L[s] === undefined ? "in" : L[s] === "in" ? "out" : undefined;
+  if (L[s] === undefined) delete L[s];
+  render();
+  const again = document.querySelector(`.box[data-m="${mi}"][data-s="${s}"]`); if (again) again.focus();
+});
+["budget","vw","minv","turn"].forEach(id => $(id).addEventListener("input", render));
+$("method").addEventListener("change", () => load(raw, true));
+$("load").addEventListener("click", () => load($("input").value));
+$("reset").addEventListener("click", () => { $("input").value = EXAMPLE; load(EXAMPLE) });
+$("unlock").addEventListener("click", () => { locks = {}; render() });
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("sys").textContent); $("copymsg").textContent = "Kopierat." }
+  catch(e){ $("copymsg").textContent = "Kopiering stöds inte här. Markera raden och kopiera manuellt." }
+});
+
+// --- backtest ---
+function renderBacktest(){
+  const B = BACKTEST && BACKTEST.real;
+  if (!B){ $("btlede").textContent = "Inga backtestresultat inbyggda i den här versionen."; return }
+  $("btlede").textContent = `${fmt(B.draws_used)} omgångar från Svenska Spel (nr ${B.first_draw}–${B.last_draw}) med folkets faktiska streck och utdelning. ${pct(B.events_with_pinnacle/B.events_total)} av matcherna kopplades till Pinnacles stängningsodds, resten använder Svenska Spels startodds.`;
+  const maxP = Math.max(...B.value_bins.map(b => Math.max(b.p_folk, b.actual, b.p_true)));
+  $("vbars").innerHTML = B.value_bins.map(b => `<div class="bar"><span class="lab">${esc(b.range.replace("-", "–").replace(".", ",").replace(".", ","))}<br><span class="small">${fmt(b.n)} tecken</span></span><span class="track"><i class="f" style="width:${100*b.p_folk/maxP}%"></i><i class="a" style="width:${100*b.actual/maxP}%"></i><i class="t" style="width:${100*b.p_true/maxP}%"></i><span class="small">streck ${pct(b.p_folk)} · utfall ${pct(b.actual)} · odds ${pct(b.p_true)}</span></span></div>`).join("");
+  const cls = x => x >= 1 ? "pos" : "neg";
+  $("bttable").innerHTML = `<thead><tr><th>Strategi</th><th>Insats</th><th>Vinst</th><th>Faktisk</th><th>Modell, medel</th><th>Modell, typiskt</th><th>12+</th></tr></thead><tbody>${
+    B.results.map(r => `<tr><td>${esc(r.strategy)}</td><td>${fmt(r.cost)}</td><td>${fmt(r.realized_return)}</td><td class="${cls(r.realized_roi)}">${pct(r.realized_roi)}</td><td class="${cls(r.expected_roi)}">${pct(r.expected_roi)}</td><td class="${cls(r.model_spread.roi_median)}">${pct(r.model_spread.roi_median)}<br><span class="small">${pct(r.model_spread.roi_p10)}–${pct(r.model_spread.roi_p90)}</span></td><td>${r.rounds_with_12plus}</td></tr>`).join("")}</tbody>`;
+  const pc = B.pool_model_check;
+  $("btnote").textContent = `Andel av insatsen som kom tillbaka. Faktisk = verklig utdelning. Modell, medel = förväntat värde om oddsen stämmer. Modell, typiskt = medianutfallet för ${fmt(B.draws_used)} omgångar, med 10–90 %-intervall under. Medel och typiskt skiljer sig för att vinsten kommer från sällsynta storvinster. Poolmodellen träffar den faktiska utdelningen inom några procent (10 rätt ${fmt(pc["10"].payout_median_actual_over_predicted,2)}, 12 rätt ${fmt(pc["12"].payout_median_actual_over_predicted,2)} faktisk/förutsagd).`;
+  if (BACKTEST.caveat){ $("caveat").textContent = BACKTEST.caveat; $("caveat").hidden = false }
+}
+
+let start = EXAMPLE;
+try { const s = localStorage.getItem("stryk-input"); if (s) start = s } catch(e) {}
+$("input").value = start;
+load(start, true);
+if (!ms.length){ $("input").value = EXAMPLE; load(EXAMPLE, true) }
+renderBacktest();
+}
+</script>
+</body>
+</html>

@@ -63,13 +63,18 @@ def main(argv=None) -> None:
         print(f"  {real['draws_used']} omgångar användes, {real['events_with_pinnacle']}/{real['events_total']} matcher med Pinnacle-odds")
         print("  Poolmodellen, faktiskt/förutsagt antal vinnare (median):",
               {k: round(v["median_actual_over_predicted"] or 0, 2) for k, v in real["pool_model_check"].items()})
+        print("  Poolmodellen, faktisk/förutsagd utdelning (median):",
+              {k: round(v["payout_median_actual_over_predicted"] or 0, 2) for k, v in real["pool_model_check"].items()})
+        print("  Rätt förutsagt om gruppen blir 0 kr:",
+              {k: f"{v['zero_payout_agreement']:.0%}" for k, v in real["pool_model_check"].items()})
         print("  Värdekvot  antal   streck  verklig  utfall")
         for b in real["value_bins"]:
             print(f"  {b['range']:<10} {b['n']:>5}   {b['p_folk']:.3f}   {b['p_true']:.3f}    {b['actual']:.3f}")
-        print(f"  {'Strategi':<26} {'Kostnad':>8} {'Vinst':>10} {'Faktisk':>8} {'Modell':>7} {'10+':>5} {'11+':>4} {'12+':>4} {'13':>3}")
+        print(f"  {'Strategi':<26} {'Kostnad':>8} {'Vinst':>10} {'Faktisk':>8} {'10-12':>6} {'Modell':>7} {'10-12':>6} {'13':>5} {'10+':>5} {'11+':>4} {'12+':>4} {'13':>3}")
         for d in real["results"]:
             print(f"  {d['strategy']:<26} {d['cost']:>8,.0f} {d['realized_return']:>10,.0f} {d['realized_roi']:>7.0%} "
-                  f"{d['expected_roi']:>7.0%} {d['rounds_with_10plus']:>5} {d['rounds_with_11plus']:>4} "
+                  f"{d['realized_roi_10_12']:>6.0%} {d['expected_roi']:>7.0%} {d['expected_roi_10_12']:>6.0%} "
+                  f"{d['expected_roi_13']:>5.0%} {d['rounds_with_10plus']:>5} {d['rounds_with_11plus']:>4} "
                   f"{d['rounds_with_12plus']:>4} {d['rounds_with_13']:>3}")
 
     payload = {

@@ -245,40 +245,40 @@
    "strategy": "Säker (värdevikt 0)",
    "rounds": 178,
    "cost": 14247.0,
-   "realized_return": 9892.308736691446,
-   "realized_roi": 0.6943432818622479,
-   "expected_roi": 0.8435516873563036,
-   "expected_roi_13": 0.24977537580294373,
+   "realized_return": 9590.565809792173,
+   "realized_roi": 0.6731638808024267,
+   "expected_roi": 0.8617763647894714,
+   "expected_roi_13": 0.4341612251048644,
    "rounds_with_10plus": 48,
    "rounds_with_11plus": 21,
    "rounds_with_12plus": 8,
    "rounds_with_13": 1,
-   "best_win": 2411.186677810465,
+   "best_win": 3777.8343382576395,
    "avg_p13": 0.004414830035735489,
    "per_season": {
     "1920": {
      "cost": 2085.0,
-     "return": 485.6011948116521
+     "return": 389.01943963590395
     },
     "2021": {
      "cost": 2004.0,
-     "return": 2735.5992526309087
+     "return": 2563.96803606275
     },
     "2122": {
      "cost": 2331.0,
-     "return": 792.3793143087214
+     "return": 777.8221543786051
     },
     "2223": {
      "cost": 2250.0,
-     "return": 170.86173636638406
+     "return": 66.05141479629665
     },
     "2324": {
      "cost": 2583.0,
-     "return": 1819.0610474368793
+     "return": 1029.405546361987
     },
     "2425": {
      "cost": 2178.0,
-     "return": 3838.8526393259854
+     "return": 4714.345666745717
     },
     "2526": {
      "cost": 816.0,
@@ -291,40 +291,40 @@
    "strategy": "Balans (värdevikt 1)",
    "rounds": 178,
    "cost": 14247.0,
-   "realized_return": 9892.308736691446,
-   "realized_roi": 0.6943432818622479,
-   "expected_roi": 0.8435516873563036,
-   "expected_roi_13": 0.24977537580294373,
+   "realized_return": 9590.565809792173,
+   "realized_roi": 0.6731638808024267,
+   "expected_roi": 0.8617763647894714,
+   "expected_roi_13": 0.4341612251048644,
    "rounds_with_10plus": 48,
    "rounds_with_11plus": 21,
    "rounds_with_12plus": 8,
    "rounds_with_13": 1,
-   "best_win": 2411.186677810465,
+   "best_win": 3777.8343382576395,
    "avg_p13": 0.004414830035735489,
    "per_season": {
     "1920": {
      "cost": 2085.0,
-     "return": 485.6011948116521
+     "return": 389.01943963590395
     },
     "2021": {
      "cost": 2004.0,
-     "return": 2735.5992526309087
+     "return": 2563.96803606275
     },
     "2122": {
      "cost": 2331.0,
-     "return": 792.3793143087214
+     "return": 777.8221543786051
     },
     "2223": {
      "cost": 2250.0,
-     "return": 170.86173636638406
+     "return": 66.05141479629665
     },
     "2324": {
      "cost": 2583.0,
-     "return": 1819.0610474368793
+     "return": 1029.405546361987
     },
     "2425": {
      "cost": 2178.0,
-     "return": 3838.8526393259854
+     "return": 4714.345666745717
     },
     "2526": {
      "cost": 816.0,
@@ -337,40 +337,40 @@
    "strategy": "Värde (värdevikt 2)",
    "rounds": 178,
    "cost": 14247.0,
-   "realized_return": 9892.308736691446,
-   "realized_roi": 0.6943432818622479,
-   "expected_roi": 0.8435516873563036,
-   "expected_roi_13": 0.24977537580294373,
+   "realized_return": 9590.565809792173,
+   "realized_roi": 0.6731638808024267,
+   "expected_roi": 0.8617763647894714,
+   "expected_roi_13": 0.4341612251048644,
    "rounds_with_10plus": 48,
    "rounds_with_11plus": 21,
    "rounds_with_12plus": 8,
    "rounds_with_13": 1,
-   "best_win": 2411.186677810465,
+   "best_win": 3777.8343382576395,
    "avg_p13": 0.004414830035735489,
    "per_season": {
     "1920": {
      "cost": 2085.0,
-     "return": 485.6011948116521
+     "return": 389.01943963590395
     },
     "2021": {
      "cost": 2004.0,
-     "return": 2735.5992526309087
+     "return": 2563.96803606275
     },
     "2122": {
      "cost": 2331.0,
-     "return": 792.3793143087214
+     "return": 777.8221543786051
     },
     "2223": {
      "cost": 2250.0,
-     "return": 170.86173636638406
+     "return": 66.05141479629665
     },
     "2324": {
      "cost": 2583.0,
-     "return": 1819.0610474368793
+     "return": 1029.405546361987
     },
     "2425": {
      "cost": 2178.0,
-     "return": 3838.8526393259854
+     "return": 4714.345666745717
     },
     "2526": {
      "cost": 816.0,
@@ -383,40 +383,40 @@
    "strategy": "Hårt värde (värdevikt 3)",
    "rounds": 178,
    "cost": 14247.0,
-   "realized_return": 9892.308736691446,
-   "realized_roi": 0.6943432818622479,
-   "expected_roi": 0.8435516873563036,
-   "expected_roi_13": 0.24977537580294373,
+   "realized_return": 9590.565809792173,
+   "realized_roi": 0.6731638808024267,
+   "expected_roi": 0.8617763647894714,
+   "expected_roi_13": 0.4341612251048644,
    "rounds_with_10plus": 48,
    "rounds_with_11plus": 21,
    "rounds_with_12plus": 8,
    "rounds_with_13": 1,
-   "best_win": 2411.186677810465,
+   "best_win": 3777.8343382576395,
    "avg_p13": 0.004414830035735489,
    "per_season": {
     "1920": {
      "cost": 2085.0,
-     "return": 485.6011948116521
+     "return": 389.01943963590395
     },
     "2021": {
      "cost": 2004.0,
-     "return": 2735.5992526309087
+     "return": 2563.96803606275
     },
     "2122": {
      "cost": 2331.0,
-     "return": 792.3793143087214
+     "return": 777.8221543786051
     },
     "2223": {
      "cost": 2250.0,
-     "return": 170.86173636638406
+     "return": 66.05141479629665
     },
     "2324": {
      "cost": 2583.0,
-     "return": 1819.0610474368793
+     "return": 1029.405546361987
     },
     "2425": {
      "cost": 2178.0,
-     "return": 3838.8526393259854
+     "return": 4714.345666745717
     },
     "2526": {
      "cost": 816.0,
@@ -429,40 +429,40 @@
    "strategy": "Säker (värdevikt 0)",
    "rounds": 178,
    "cost": 14247.0,
-   "realized_return": 12253.958583175501,
-   "realized_roi": 0.8601079934846284,
-   "expected_roi": 1.00108703683566,
-   "expected_roi_13": 0.3216652142108788,
+   "realized_return": 12249.384023751933,
+   "realized_roi": 0.859786904172944,
+   "expected_roi": 1.057197517356416,
+   "expected_roi_13": 0.5348984335192856,
    "rounds_with_10plus": 48,
    "rounds_with_11plus": 21,
    "rounds_with_12plus": 8,
    "rounds_with_13": 1,
-   "best_win": 3322.0844168026365,
+   "best_win": 5291.425663255436,
    "avg_p13": 0.004414830035735489,
    "per_season": {
     "1920": {
      "cost": 2085.0,
-     "return": 437.57907632807184
+     "return": 368.2599388240466
     },
     "2021": {
      "cost": 2004.0,
-     "return": 3314.210711053828
+     "return": 3032.580474923479
     },
     "2122": {
      "cost": 2331.0,
-     "return": 885.3925763463258
+     "return": 860.9217762720401
     },
     "2223": {
      "cost": 2250.0,
-     "return": 194.20040447391827
+     "return": 91.11729910797297
     },
     "2324": {
      "cost": 2583.0,
-     "return": 2422.0501363812773
+     "return": 1483.1048952817005
     },
     "2425": {
      "cost": 2178.0,
-     "return": 4950.981708092294
+     "return": 6363.855668842907
     },
     "2526": {
      "cost": 816.0,
@@ -475,40 +475,40 @@
    "strategy": "Balans (värdevikt 1)",
    "rounds": 178,
    "cost": 13884.0,
-   "realized_return": 12936.937785013486,
-   "realized_roi": 0.931787509724394,
-   "expected_roi": 1.070275749277777,
-   "expected_roi_13": 0.3545310226109264,
+   "realized_return": 12986.05173069415,
+   "realized_roi": 0.9353249589955451,
+   "expected_roi": 1.1286872012840397,
+   "expected_roi_13": 0.5610443179604699,
    "rounds_with_10plus": 56,
    "rounds_with_11plus": 22,
    "rounds_with_12plus": 8,
    "rounds_with_13": 1,
-   "best_win": 3322.0844168026365,
+   "best_win": 5291.425663255436,
    "avg_p13": 0.004161049126079911,
    "per_season": {
     "1920": {
      "cost": 2058.0,
-     "return": 299.01166974006645
+     "return": 229.69253223604127
     },
     "2021": {
      "cost": 1896.0,
-     "return": 3290.7665983730203
+     "return": 3009.136362242671
     },
     "2122": {
      "cost": 2250.0,
-     "return": 786.1134141148372
+     "return": 761.6426140405515
     },
     "2223": {
      "cost": 2211.0,
-     "return": 1125.4454564837527
+     "return": 836.5446932219703
     },
     "2324": {
      "cost": 2517.0,
-     "return": 2253.9855692365477
+     "return": 1554.5464911370361
     },
     "2425": {
      "cost": 2169.0,
-     "return": 4930.311492508362
+     "return": 6343.185453258975
     },
     "2526": {
      "cost": 783.0,
@@ -521,24 +521,24 @@
    "strategy": "Värde (värdevikt 2)",
    "rounds": 178,
    "cost": 13710.0,
-   "realized_return": 11901.944064792684,
-   "realized_roi": 0.868121375987796,
-   "expected_roi": 1.1461950365954514,
-   "expected_roi_13": 0.41401632362754254,
+   "realized_return": 12301.38164450576,
+   "realized_roi": 0.897256137454833,
+   "expected_roi": 1.2164311354564703,
+   "expected_roi_13": 0.6184746140861304,
    "rounds_with_10plus": 54,
    "rounds_with_11plus": 17,
    "rounds_with_12plus": 7,
    "rounds_with_13": 1,
-   "best_win": 3322.0844168026365,
+   "best_win": 5291.425663255436,
    "avg_p13": 0.003738438344165338,
    "per_season": {
     "1920": {
      "cost": 2049.0,
-     "return": 256.42092479743803
+     "return": 195.76660760953646
     },
     "2021": {
      "cost": 1887.0,
-     "return": 2590.5318503374942
+     "return": 2527.588629370624
     },
     "2122": {
      "cost": 2205.0,
@@ -546,15 +546,15 @@
     },
     "2223": {
      "cost": 2169.0,
-     "return": 2267.76414136723
+     "return": 1978.8633781054473
     },
     "2324": {
      "cost": 2493.0,
-     "return": 1947.919427743657
+     "return": 1248.480349644145
     },
     "2425": {
      "cost": 2151.0,
-     "return": 4164.788682791911
+     "return": 5676.16364202105
     },
     "2526": {
      "cost": 756.0,
@@ -567,15 +567,15 @@
    "strategy": "Hårt värde (värdevikt 3)",
    "rounds": 178,
    "cost": 13794.0,
-   "realized_return": 11445.208261644413,
-   "realized_roi": 0.8297236669308694,
-   "expected_roi": 1.152772728575797,
-   "expected_roi_13": 0.42480981290582426,
+   "realized_return": 12049.676185905224,
+   "realized_roi": 0.8735447430698292,
+   "expected_roi": 1.2163737987124124,
+   "expected_roi_13": 0.6074306223392208,
    "rounds_with_10plus": 44,
    "rounds_with_11plus": 15,
    "rounds_with_12plus": 7,
    "rounds_with_13": 1,
-   "best_win": 3322.0844168026365,
+   "best_win": 5291.425663255436,
    "avg_p13": 0.0033460938519587987,
    "per_season": {
     "1920": {
@@ -584,7 +584,7 @@
     },
     "2021": {
      "cost": 1905.0,
-     "return": 2615.065712723444
+     "return": 2503.0491297843255
     },
     "2122": {
      "cost": 2265.0,
@@ -592,15 +592,15 @@
     },
     "2223": {
      "cost": 2166.0,
-     "return": 2120.0291321746367
+     "return": 2063.4019169124585
     },
     "2324": {
      "cost": 2514.0,
-     "return": 2137.7881021194894
+     "return": 1269.093535065317
     },
     "2425": {
      "cost": 2151.0,
-     "return": 3899.8902329782914
+     "return": 5541.69652249457
     },
     "2526": {
      "cost": 756.0,
@@ -613,40 +613,40 @@
    "strategy": "Säker (värdevikt 0)",
    "rounds": 178,
    "cost": 14247.0,
-   "realized_return": 7808.134126433419,
-   "realized_roi": 0.5480546168620354,
-   "expected_roi": 0.6351789746632877,
-   "expected_roi_13": 0.16646138156186688,
+   "realized_return": 6949.940691368793,
+   "realized_roi": 0.48781783472792817,
+   "expected_roi": 0.601712359421344,
+   "expected_roi_13": 0.3003126995363447,
    "rounds_with_10plus": 48,
    "rounds_with_11plus": 21,
    "rounds_with_12plus": 8,
    "rounds_with_13": 1,
-   "best_win": 1742.197269562549,
+   "best_win": 2733.6350761026556,
    "avg_p13": 0.004414830035735489,
    "per_season": {
     "1920": {
      "cost": 2085.0,
-     "return": 411.27968343132
+     "return": 353.1690771356295
     },
     "2021": {
      "cost": 2004.0,
-     "return": 2086.55381210102
+     "return": 1919.8999753905734
     },
     "2122": {
      "cost": 2331.0,
-     "return": 818.5887995110155
+     "return": 669.9666281423101
     },
     "2223": {
      "cost": 2250.0,
-     "return": 136.1642337282865
+     "return": 43.57605903160997
     },
     "2324": {
      "cost": 2583.0,
-     "return": 1577.0220028621584
+     "return": 852.4050088945764
     },
     "2425": {
      "cost": 2178.0,
-     "return": 2739.378451801789
+     "return": 3071.7767997762653
     },
     "2526": {
      "cost": 816.0,
@@ -659,15 +659,15 @@
    "strategy": "Balans (värdevikt 1)",
    "rounds": 178,
    "cost": 14712.0,
-   "realized_return": 17882.564163797884,
-   "realized_roi": 1.2155087115142662,
-   "expected_roi": 1.4533427447530234,
-   "expected_roi_13": 0.6849583900929631,
+   "realized_return": 21807.44354141523,
+   "realized_roi": 1.4822895283724327,
+   "expected_roi": 1.492799338631302,
+   "expected_roi_13": 0.8083989888794804,
    "rounds_with_10plus": 41,
    "rounds_with_11plus": 19,
    "rounds_with_12plus": 3,
    "rounds_with_13": 2,
-   "best_win": 5048.6796595993,
+   "best_win": 8782.508434267203,
    "avg_p13": 0.002361254200327264,
    "per_season": {
     "1920": {
@@ -676,23 +676,23 @@
     },
     "2021": {
      "cost": 2022.0,
-     "return": 1722.7274172399382
+     "return": 1687.513804707924
     },
     "2122": {
      "cost": 2439.0,
-     "return": 4716.408069886514
+     "return": 4656.720102649265
     },
     "2223": {
      "cost": 2274.0,
-     "return": 522.500468062538
+     "return": 340.145205268035
     },
     "2324": {
      "cost": 2700.0,
-     "return": 3000.035339781347
+     "return": 2722.240885813644
     },
     "2425": {
      "cost": 2313.0,
-     "return": 7181.670527577553
+     "return": 11661.601201726366
     },
     "2526": {
      "cost": 822.0,
@@ -705,10 +705,10 @@
    "strategy": "Värde (värdevikt 2)",
    "rounds": 178,
    "cost": 15484.0,
-   "realized_return": 93940.26914147421,
-   "realized_roi": 6.066925157677229,
-   "expected_roi": 2.3003547726636504,
-   "expected_roi_13": 1.2622592200583673,
+   "realized_return": 93468.78808282294,
+   "realized_roi": 6.036475593052373,
+   "expected_roi": 2.308083916219518,
+   "expected_roi_13": 1.2951242210478384,
    "rounds_with_10plus": 27,
    "rounds_with_11plus": 6,
    "rounds_with_12plus": 3,
@@ -726,19 +726,19 @@
     },
     "2122": {
      "cost": 2569.0,
-     "return": 1632.2195807155858
+     "return": 1602.4629549756264
     },
     "2223": {
      "cost": 2382.0,
-     "return": 63.48551268312401
+     "return": 0.0
     },
     "2324": {
      "cost": 2838.0,
-     "return": 2497.1666706388496
+     "return": 2358.417271402607
     },
     "2425": {
      "cost": 2406.0,
-     "return": 625.024776324395
+     "return": 385.5352553324547
     },
     "2526": {
      "cost": 864.0,
@@ -751,10 +751,10 @@
    "strategy": "Hårt värde (värdevikt 3)",
    "rounds": 178,
    "cost": 15550.0,
-   "realized_return": 4584.913481473705,
-   "realized_roi": 0.2948497415738717,
-   "expected_roi": 2.667571863369688,
-   "expected_roi_13": 1.4854871639436116,
+   "realized_return": 4545.687977098929,
+   "realized_roi": 0.2923272010996096,
+   "expected_roi": 2.6688574683756867,
+   "expected_roi_13": 1.4940225551501882,
    "rounds_with_10plus": 11,
    "rounds_with_11plus": 2,
    "rounds_with_12plus": 1,
@@ -772,7 +772,7 @@
     },
     "2122": {
      "cost": 2529.0,
-     "return": 1837.8202691121514
+     "return": 1808.0636433721918
     },
     "2223": {
      "cost": 2481.0,
@@ -780,7 +780,7 @@
     },
     "2324": {
      "cost": 2841.0,
-     "return": 35.37180631927867
+     "return": 25.90292768446178
     },
     "2425": {
      "cost": 2446.0,
@@ -797,40 +797,40 @@
    "strategy": "Säker (värdevikt 0)",
    "rounds": 178,
    "cost": 14247.0,
-   "realized_return": 6069.542776052513,
-   "realized_roi": 0.42602251534024793,
-   "expected_roi": 0.5134477958151548,
-   "expected_roi_13": 0.12246412605341439,
+   "realized_return": 4956.58979527994,
+   "realized_roi": 0.34790410579630376,
+   "expected_roi": 0.46461869569214537,
+   "expected_roi_13": 0.22494746597875054,
    "rounds_with_10plus": 48,
    "rounds_with_11plus": 21,
    "rounds_with_12plus": 8,
    "rounds_with_13": 1,
-   "best_win": 1111.087565885585,
+   "best_win": 1740.0484189323363,
    "avg_p13": 0.004414830035735489,
    "per_season": {
     "1920": {
      "cost": 2085.0,
-     "return": 410.30605319336263
+     "return": 356.2004534536189
     },
     "2021": {
      "cost": 2004.0,
-     "return": 1635.1695347585983
+     "return": 1283.363395461845
     },
     "2122": {
      "cost": 2331.0,
-     "return": 814.4768140660918
+     "return": 708.6656012956121
     },
     "2223": {
      "cost": 2250.0,
-     "return": 109.27511719238328
+     "return": 25.319109150555214
     },
     "2324": {
      "cost": 2583.0,
-     "return": 1209.851664324752
+     "return": 556.3693231537364
     },
     "2425": {
      "cost": 2178.0,
-     "return": 1856.4332321845757
+     "return": 1992.6415524318209
     },
     "2526": {
      "cost": 816.0,
@@ -843,15 +843,15 @@
    "strategy": "Balans (värdevikt 1)",
    "rounds": 178,
    "cost": 16048.0,
-   "realized_return": 16057.683451443594,
-   "realized_roi": 1.0006034054987285,
-   "expected_roi": 5.819814123249159,
-   "expected_roi_13": 3.0215260765230756,
+   "realized_return": 20156.538134021004,
+   "realized_roi": 1.2560155866164633,
+   "expected_roi": 5.838797655070573,
+   "expected_roi_13": 3.061467628247648,
    "rounds_with_10plus": 22,
    "rounds_with_11plus": 6,
    "rounds_with_12plus": 3,
    "rounds_with_13": 1,
-   "best_win": 5368.766505205635,
+   "best_win": 9527.930082313333,
    "avg_p13": 0.0006916132875020382,
    "per_season": {
     "1920": {
@@ -868,15 +868,15 @@
     },
     "2223": {
      "cost": 2448.0,
-     "return": 52.4738177584817
+     "return": 41.08333686536244
     },
     "2324": {
      "cost": 2880.0,
-     "return": 3336.4571912488686
+     "return": 3309.6959139856317
     },
     "2425": {
      "cost": 2504.0,
-     "return": 5605.077695409047
+     "return": 9742.084136142812
     },
     "2526": {
      "cost": 912.0,
@@ -891,7 +891,7 @@
    "cost": 15830.0,
    "realized_return": 1660.455101846906,
    "realized_roi": 0.10489293126006986,
-   "expected_roi": 5.514190765637834,
+   "expected_roi": 5.513389257173217,
    "expected_roi_13": 1.3320453621509352,
    "rounds_with_10plus": 8,
    "rounds_with_11plus": 0,
@@ -937,7 +937,7 @@
    "cost": 15456.0,
    "realized_return": 613.406682569112,
    "realized_roi": 0.03968728536290839,
-   "expected_roi": 5.349854531059901,
+   "expected_roi": 5.349793845902253,
    "expected_roi_13": 1.4036627528811672,
    "rounds_with_10plus": 1,
    "rounds_with_11plus": 0,
@@ -976,5 +976,289 @@
     }
    }
   }
- ]
+ ],
+ "real": {
+  "draws_total": 283,
+  "draws_used": 257,
+  "first_draw": 4700,
+  "last_draw": 4982,
+  "events_with_pinnacle": 1900,
+  "events_total": 3341,
+  "pool_model_check": {
+   "10": {
+    "median_actual_over_predicted": 1.0054921054888644,
+    "draws": 257,
+    "payout_median_actual_over_predicted": 1.0178524402569051,
+    "zero_payout_agreement": 0.9922178988326849
+   },
+   "11": {
+    "median_actual_over_predicted": 0.9874636198514308,
+    "draws": 257,
+    "payout_median_actual_over_predicted": 1.0511494906571897,
+    "zero_payout_agreement": 0.980544747081712
+   },
+   "12": {
+    "median_actual_over_predicted": 0.9862544427218801,
+    "draws": 257,
+    "payout_median_actual_over_predicted": 1.0139241201076648,
+    "zero_payout_agreement": 1.0
+   },
+   "13": {
+    "median_actual_over_predicted": 0.9398822133361641,
+    "draws": 242,
+    "payout_median_actual_over_predicted": 1.1595237153689788,
+    "zero_payout_agreement": 0.9494163424124513
+   }
+  },
+  "median_value_of_correct_row": 1.220822180579075,
+  "value_bins": [
+   {
+    "range": "0.00-0.80",
+    "n": 441,
+    "p_true": 0.3894174409101787,
+    "p_folk": 0.5110884353741497,
+    "actual": 0.3877551020408163
+   },
+   {
+    "range": "0.80-0.95",
+    "n": 2697,
+    "p_true": 0.44135607021730244,
+    "p_folk": 0.5000593251761216,
+    "actual": 0.44011865035224323
+   },
+   {
+    "range": "0.95-1.05",
+    "n": 2218,
+    "p_true": 0.3560407728410926,
+    "p_folk": 0.3577141568981064,
+    "actual": 0.3408476104598738
+   },
+   {
+    "range": "1.05-1.20",
+    "n": 2222,
+    "p_true": 0.2874352794946894,
+    "p_folk": 0.2578577857785779,
+    "actual": 0.29792979297929795
+   },
+   {
+    "range": "1.20-1.50",
+    "n": 1791,
+    "p_true": 0.24046454556585908,
+    "p_folk": 0.18333333333333335,
+    "actual": 0.25404801786711334
+   },
+   {
+    "range": ">1.50",
+    "n": 654,
+    "p_true": 0.1832996343659782,
+    "p_folk": 0.1104434250764526,
+    "actual": 0.16819571865443425
+   }
+  ],
+  "results": [
+   {
+    "strategy": "Säker (värdevikt 0)",
+    "rounds": 257,
+    "cost": 20532.0,
+    "model_spread": {
+     "roi_p10": 0.17594393199242925,
+     "roi_median": 0.39730675929979664,
+     "roi_p90": 0.8424927358467497,
+     "share_below_realized": 0.09425
+    },
+    "realized_return": 3572.0,
+    "realized_roi": 0.17397233586596533,
+    "expected_roi": 0.46248198681298675,
+    "realized_roi_10_12": 0.17397233586596533,
+    "expected_roi_10_12": 0.21284357334849707,
+    "expected_roi_13": 0.24963841346448967,
+    "hit13_draws": [],
+    "rounds_with_10plus": 96,
+    "rounds_with_11plus": 46,
+    "rounds_with_12plus": 15,
+    "rounds_with_13": 0,
+    "best_win": 335.0,
+    "per_year": {
+     "2021": {
+      "cost": 1134.0,
+      "return": 235.0
+     },
+     "2022": {
+      "cost": 3753.0,
+      "return": 1068.0
+     },
+     "2023": {
+      "cost": 3987.0,
+      "return": 635.0
+     },
+     "2024": {
+      "cost": 3933.0,
+      "return": 966.0
+     },
+     "2025": {
+      "cost": 3951.0,
+      "return": 286.0
+     },
+     "2026": {
+      "cost": 3774.0,
+      "return": 382.0
+     }
+    }
+   },
+   {
+    "strategy": "Balans (värdevikt 1)",
+    "rounds": 257,
+    "cost": 20319.0,
+    "model_spread": {
+     "roi_p10": 0.29706660510813654,
+     "roi_median": 0.6622560473449568,
+     "roi_p90": 2.5949276520744218,
+     "share_below_realized": 0.1685
+    },
+    "realized_return": 7239.0,
+    "realized_roi": 0.35626753285102614,
+    "expected_roi": 1.3812339911321891,
+    "realized_roi_10_12": 0.35626753285102614,
+    "expected_roi_10_12": 0.5754129599238453,
+    "expected_roi_13": 0.8058210312083439,
+    "hit13_draws": [],
+    "rounds_with_10plus": 77,
+    "rounds_with_11plus": 30,
+    "rounds_with_12plus": 7,
+    "rounds_with_13": 0,
+    "best_win": 2915.0,
+    "per_year": {
+     "2021": {
+      "cost": 1149.0,
+      "return": 23.0
+     },
+     "2022": {
+      "cost": 3720.0,
+      "return": 686.0
+     },
+     "2023": {
+      "cost": 3825.0,
+      "return": 3709.0
+     },
+     "2024": {
+      "cost": 3978.0,
+      "return": 660.0
+     },
+     "2025": {
+      "cost": 3960.0,
+      "return": 1055.0
+     },
+     "2026": {
+      "cost": 3687.0,
+      "return": 1106.0
+     }
+    }
+   },
+   {
+    "strategy": "Värde (värdevikt 2)",
+    "rounds": 257,
+    "cost": 20973.0,
+    "model_spread": {
+     "roi_p10": 0.2151477826780274,
+     "roi_median": 0.5814143107152947,
+     "roi_p90": 3.150625140365694,
+     "share_below_realized": 0.27175
+    },
+    "realized_return": 7348.0,
+    "realized_roi": 0.350355218614409,
+    "expected_roi": 2.0247593216534376,
+    "realized_roi_10_12": 0.350355218614409,
+    "expected_roi_10_12": 0.9484324147375058,
+    "expected_roi_13": 1.076326906915932,
+    "hit13_draws": [],
+    "rounds_with_10plus": 49,
+    "rounds_with_11plus": 18,
+    "rounds_with_12plus": 2,
+    "rounds_with_13": 0,
+    "best_win": 2637.0,
+    "per_year": {
+     "2021": {
+      "cost": 1230.0,
+      "return": 0.0
+     },
+     "2022": {
+      "cost": 3930.0,
+      "return": 567.0
+     },
+     "2023": {
+      "cost": 4125.0,
+      "return": 3641.0
+     },
+     "2024": {
+      "cost": 3978.0,
+      "return": 1058.0
+     },
+     "2025": {
+      "cost": 4047.0,
+      "return": 1706.0
+     },
+     "2026": {
+      "cost": 3663.0,
+      "return": 376.0
+     }
+    }
+   },
+   {
+    "strategy": "Hårt värde (värdevikt 3)",
+    "rounds": 257,
+    "cost": 21252.0,
+    "model_spread": {
+     "roi_p10": 0.09856278217536926,
+     "roi_median": 0.33721460759707356,
+     "roi_p90": 2.28720806189039,
+     "share_below_realized": 0.45725
+    },
+    "realized_return": 6353.0,
+    "realized_roi": 0.2989365706757011,
+    "expected_roi": 2.126859265614091,
+    "realized_roi_10_12": 0.1380575945793337,
+    "expected_roi_10_12": 1.0276136311862794,
+    "expected_roi_13": 1.0992456344278119,
+    "hit13_draws": [
+     {
+      "draw": 4742,
+      "row": "1112121211122",
+      "payout": 3419.0,
+      "winners": 1713
+     }
+    ],
+    "rounds_with_10plus": 17,
+    "rounds_with_11plus": 7,
+    "rounds_with_12plus": 1,
+    "rounds_with_13": 1,
+    "best_win": 3937.0,
+    "per_year": {
+     "2021": {
+      "cost": 1224.0,
+      "return": 0.0
+     },
+     "2022": {
+      "cost": 3927.0,
+      "return": 3937.0
+     },
+     "2023": {
+      "cost": 4035.0,
+      "return": 805.0
+     },
+     "2024": {
+      "cost": 4056.0,
+      "return": 461.0
+     },
+     "2025": {
+      "cost": 4245.0,
+      "return": 661.0
+     },
+     "2026": {
+      "cost": 3765.0,
+      "return": 489.0
+     }
+    }
+   }
+  ]
+ }
 }

@@ -12,10 +12,10 @@ DATA = ROOT.parent / "docs" / "backtest_resultat.json"
 OUT = ROOT / "dist" / "index.html"
 
 CAVEAT = (
-    "Ett par hundra omgångar räcker inte för att säga om en strategi går med vinst: en enda "
-    "13-rättsträff avgör hela resultatet. Kolumnen Faktisk är därför mest slump. Det säkra resultatet "
-    "är att folket systematiskt överspelar favoriter och underspelar skrällar, vilket är grunden för "
-    "värdetänket. Spela för pengar du har råd att förlora."
+    "Ingen strategi gick med vinst på de här omgångarna. Det faktiska utfallet ligger ändå inom vad "
+    "modellen väntar sig, så fem år räcker inte för att avgöra om värdespel lönar sig: en enda "
+    "13-rättsträff kan ändra allt. Det som är säkert är att folket överspelar favoriter och "
+    "underspelar skrällar. Spela för pengar du har råd att förlora."
 )
 
 
@@ -27,7 +27,8 @@ def main():
             "draws_used", "first_draw", "last_draw", "events_with_pinnacle", "events_total",
             "pool_model_check", "value_bins", "results")}
         for r in real["results"]:
-            r.pop("per_year", None)
+            for k in ("per_year", "hit13_draws"):
+                r.pop(k, None)
     payload = {"real": real, "caveat": CAVEAT}
     html = SRC.read_text(encoding="utf-8")
     marker = "/*BACKTEST*/null/*END*/"
