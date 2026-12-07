@@ -598,13 +598,20 @@ $("r_copy").addEventListener("click", async ()=>{
   try{ await navigator.clipboard.writeText(exportText); $("r_msg").textContent="Kopierat. Spara som .txt och ladda upp." }
   catch(e){ $("r_msg").textContent="Kopiering stöds inte här. Markera texten och kopiera manuellt." }
 });
-(async()=>{ try{ const dl = window.claude && await window.claude.use("downloads"); if(!dl) return;
-  $("r_dl").hidden=false;
-  $("r_dl").addEventListener("click", async ()=>{
-    if(!exportText){ $("r_msg").textContent="Vänta tills spelet är uträknat."; return }
-    try{ await dl.save({filename:"stryktipset.txt", data:exportText.replace(/\n/g,"\r\n")}); $("r_msg").textContent="Filen är sparad." }
-    catch(e){ $("r_msg").textContent="Nedladdningen avbröts. Använd Kopiera i stället." }
-  }) }catch(e){} })();
+// Nedladdning: i Claude-artefakten via downloads, på vanlig webbplats via en vanlig fillänk
+var dlCap = null;
+(async()=>{ try{ if (window.claude) dlCap = await window.claude.use("downloads") }catch(e){} })();
+$("r_dl").hidden = false;
+$("r_dl").addEventListener("click", async ()=>{
+  if(!exportText){ $("r_msg").textContent="Vänta tills spelet är uträknat."; return }
+  const data = exportText.replace(/\n/g,"\r\n");
+  try{
+    if (dlCap) await dlCap.save({filename:"stryktipset.txt", data});
+    else { const url=URL.createObjectURL(new Blob([data],{type:"text/plain"})), a=document.createElement("a");
+      a.href=url; a.download="stryktipset.txt"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000) }
+    $("r_msg").textContent="Filen stryktipset.txt är sparad. Ladda upp den på Svenska Spel.";
+  }catch(e){ $("r_msg").textContent="Nedladdningen avbröts. Använd Kopiera i stället." }
+});
 syncRedUI();
 clearReduced();
 }
