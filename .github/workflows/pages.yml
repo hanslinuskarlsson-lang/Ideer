@@ -1,9 +1,21 @@
-name: Deploy CFT coach to GitHub Pages
+name: Deploy GitHub Pages (CFT coach + Stryktipsanalys)
+
+# Webbplatsen:
+#   /            CFT coach (cft-coach/)
+#   /stryktips/  Stryktipsanalys (stryktips-ai/web/) med senaste omgången från Svenska Spel
+#
+# Schemat hämtar öppen Stryktipsomgång och publicerar om sidan, så att streck och odds
+# hålls aktuella. Schemalagda körningar sker bara på repots standardgren (main).
 
 on:
   push:
-    branches: [ccr-9fb85639-8oo96r]
-    paths: ['cft-coach/**', '.github/workflows/pages.yml']
+    branches: [main]
+    paths: ['cft-coach/**', 'stryktips-ai/web/**', 'stryktips-ai/docs/backtest_resultat.json', '.github/workflows/pages.yml']
+  schedule:
+    # Var 30:e minut tisdag–lördag (UTC). Stryktipset stänger lördag 15:59 svensk tid.
+    - cron: '7,37 * * * 2-6'
+    # En gång om dagen söndag och måndag, så att sidan visar att ingen omgång är öppen.
+    - cron: '17 7 * * 0,1'
   workflow_dispatch:
 
 permissions:
@@ -24,8 +36,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Bygg webbplatsen
+        run: |
+          mkdir -p _site/stryktips/data
+          cp -r cft-coach/. _site/
+          python3 stryktips-ai/web/build.py
+          cp stryktips-ai/web/dist/index.html _site/stryktips/index.html
+          python3 stryktips-ai/web/fetch_live.py _site/stryktips/data/omgang.json
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: cft-coach
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

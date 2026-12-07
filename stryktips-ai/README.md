@@ -97,3 +97,13 @@ Externa systemspel: första raden `Stryktipset`, sedan `E,1,X,2,...` per enkelra
 `M96,1X,2,...` per M-system. Ladda upp den inloggad på
 spela.svenskaspel.se/stryktipset/externa-systemspel, granska och betala. Spelet syns sedan
 under Mina spel, även i appen. Max 10 000 enkelrader och 20 000 kr per fil.
+
+## Webbsidan med senaste omgången
+
+GitHub Pages publicerar sidan på https://hanslinuskarlsson-lang.github.io/Ideer/stryktips/.
+Arbetsflödet `.github/workflows/pages.yml` kör `web/fetch_live.py` var 30:e minut
+tisdag–lördag och lägger den öppna omgången (folkets streck och Svenska Spels odds) i
+`data/omgang.json` bredvid sidan, som läser in den automatiskt. Knappen
+"Hämta senaste omgången" läser om filen. Schemat körs bara på standardgrenen `main`, och
+GitHub stänger av schemalagda körningar i publika repon efter 60 dagar utan aktivitet
+(starta igen under Actions).

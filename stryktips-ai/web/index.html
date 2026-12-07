@@ -211,7 +211,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
    <h2>Klistra in en omgång</h2>
    <p>Två format fungerar: JSON direkt från Svenska Spel, eller CSV med egna odds (till exempel Pinnacle). Streck och odds kan också redigeras direkt i CSV-texten.</p>
    <textarea id="input" spellcheck="false" aria-label="Omgångsdata"></textarea>
-   <div class="btns"><button class="btn" id="load" type="button">Läs in</button><button class="btn ghost" id="reset" type="button">Återställ exemplet</button></div>
+   <div class="btns"><button class="btn" id="load" type="button">Läs in</button><button class="btn ghost" id="reset" type="button">Återställ exemplet</button><button class="btn ghost" id="live" type="button" hidden>Hämta senaste omgången</button></div>
    <div class="msg" id="loadmsg"></div>
   </div>
   <div>
@@ -361,14 +361,14 @@ function parseSS(obj, method){
 
 // --- tillstånd och rendering ---
 let ms = [], locks = {}, label = EXAMPLE_LABEL, raw = EXAMPLE, lastPicks = null, exportText = "";
-function load(text, quiet){
+function load(text, quiet, liveLabel){
   const method = $("method").value;
   try {
     const t = text.trim(); let res;
     if (t.startsWith("{")) { res = parseSS(JSON.parse(t), method); if (res.turnover > 0){ $("turn").value = Math.min(120, Math.max(10, Math.round(res.turnover/5e6)*5)) } }
     else res = {ms: parseCSV(t, method), label: t === EXAMPLE.trim() ? EXAMPLE_LABEL : "Egen omgång från CSV."};
     if (res.ms.length !== 13) throw new Error("Hittade " + res.ms.length + " matcher, Stryktipset har 13");
-    ms = res.ms; label = res.label; raw = text; locks = {};
+    ms = res.ms; label = liveLabel || res.label; raw = text; locks = {};
     if (!quiet){ $("loadmsg").className = "msg"; $("loadmsg").textContent = "Inläst: 13 matcher." }
     try { localStorage.setItem("stryk-input", text) } catch(e) {}
     render();
@@ -444,11 +444,40 @@ function renderBacktest(){
   if (BACKTEST.caveat){ $("caveat").textContent = BACKTEST.caveat; $("caveat").hidden = false }
 }
 
+// --- senaste omgången: data/omgang.json skrivs av GitHub Actions (web/fetch_live.py) ---
+function drawToCSV(d){
+  const rows = (d.drawEvents || []).map(e => {
+    const sf = e.svenskaFolket || {}, so = e.startOdds || e.odds || {}, ps = (e.match && e.match.participants) || [];
+    const [h, a] = (e.eventDescription || " - ").split(" - ");
+    const name = (t, f) => ((ps.find(p => p.type === t) || {}).name || f || "").trim().replace(/[,;\t]/g, " ");
+    const n = x => String(x ?? "").replace(",", ".");
+    return [e.eventNumber, name("home", h), name("away", a), n(so.one), n(so.x), n(so.two), n(sf.one), n(sf.x), n(sf.two)].join(",");
+  });
+  return "nr,hemma,borta,odds_1,odds_x,odds_2,streck_1,streck_x,streck_2\n" + rows.join("\n");
+}
+async function loadLive(manual){
+  let data;
+  try { const r = await fetch("data/omgang.json", {cache: "no-store"}); if (!r.ok) throw 0; data = await r.json() }
+  catch(e){ if (manual){ $("loadmsg").className = "msg err"; $("loadmsg").textContent = "Kunde inte hämta senaste omgången." } return }
+  $("live").hidden = false;
+  const when = data.fetched_at ? new Date(data.fetched_at).toLocaleString("sv-SE", {weekday:"short", hour:"2-digit", minute:"2-digit"}) : "";
+  const d = (data.draws || []).find(x => (x.drawEvents || []).length === 13);
+  if (!d){ $("loadmsg").className = "msg"; $("loadmsg").textContent = `Ingen öppen Stryktipsomgång just nu (kollat ${when}). Visar ${manual ? "nuvarande data" : "exemplet"}.`; return }
+  const csv = drawToCSV(d);
+  const turnover = num(d.currentNetSale);
+  if (turnover > 0) $("turn").value = Math.min(120, Math.max(10, Math.round(Math.max(turnover, 2e7)/5e6)*5));
+  $("input").value = csv;
+  load(csv, true, `Stryktipset omgång ${d.drawNumber}, ${d.regCloseDescription || ""}. Svenska Spels odds och folkets streck, hämtade ${when}. Strecken ändras fram till spelstopp.`);
+  if (ms.length && manual){ $("loadmsg").className = "msg"; $("loadmsg").textContent = "Senaste omgången inläst." }
+}
+$("live").addEventListener("click", () => loadLive(true));
+
 let start = EXAMPLE;
 try { const s = localStorage.getItem("stryk-input"); if (s) start = s } catch(e) {}
 $("input").value = start;
 load(start, true);
 if (!ms.length){ $("input").value = EXAMPLE; load(EXAMPLE, true) }
+if (location.protocol.startsWith("http")) loadLive(false);
 renderBacktest();
 
 // --- reducering (samma metod som reduce.py) ---
