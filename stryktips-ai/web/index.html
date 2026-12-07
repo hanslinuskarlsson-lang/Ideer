@@ -441,7 +441,7 @@ function renderBacktest(){
 // --- senaste omgången: data/omgang.json skrivs av GitHub Actions (web/fetch_live.py) ---
 function drawToCSV(d){
   const rows = (d.drawEvents || []).map(e => {
-    const sf = e.svenskaFolket || {}, so = e.startOdds || e.odds || {}, ps = (e.match && e.match.participants) || [];
+    const sf = e.svenskaFolket || {}, so = e.marketOdds || e.startOdds || e.odds || {}, ps = (e.match && e.match.participants) || [];
     const [h, a] = (e.eventDescription || " - ").split(" - ");
     const name = (t, f) => ((ps.find(p => p.type === t) || {}).name || f || "").trim().replace(/[,;\t]/g, " ");
     const n = x => String(x ?? "").replace(",", ".");
@@ -461,7 +461,10 @@ async function loadLive(manual){
   const turnover = num(d.currentNetSale);
   if (turnover > 0) $("turn").value = Math.min(120, Math.max(10, Math.round(Math.max(turnover, 2e7)/5e6)*5));
   $("input").value = csv;
-  load(csv, true, `Stryktipset omgång ${d.drawNumber}, ${d.regCloseDescription || ""}. Svenska Spels odds och folkets streck, hämtade ${when}. Strecken ändras fram till spelstopp.`);
+  const ev = d.drawEvents || [], mk = ev.filter(e => e.marketOdds), srcs = [...new Set(mk.map(e => e.marketOdds.source.startsWith("snitt") ? "snitt av flera bolag" : e.marketOdds.source))];
+  const oddsAt = d.oddsApi && d.oddsApi.fetched_at ? new Date(d.oddsApi.fetched_at).toLocaleString("sv-SE", {weekday:"short", hour:"2-digit", minute:"2-digit"}) : "";
+  const oddsTxt = mk.length ? `Aktuella odds (${srcs.join(", ")}) för ${mk.length} av ${ev.length} matcher, hämtade ${oddsAt}${mk.length < ev.length ? ", Svenska Spels startodds för resten" : ""}` : "Svenska Spels startodds";
+  load(csv, true, `Stryktipset omgång ${d.drawNumber}, ${d.regCloseDescription || ""}. ${oddsTxt}. Folkets streck hämtade ${when}, de ändras fram till spelstopp.`);
   if (ms.length && manual){ $("loadmsg").className = "msg"; $("loadmsg").textContent = "Senaste omgången inläst." }
 }
 $("live").addEventListener("click", () => loadLive(true));

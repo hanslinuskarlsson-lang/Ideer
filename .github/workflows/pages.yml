@@ -43,6 +43,12 @@ jobs:
           python3 stryktips-ai/web/build.py
           cp stryktips-ai/web/dist/index.html _site/stryktips/index.html
           python3 stryktips-ai/web/fetch_live.py _site/stryktips/data/omgang.json
+        env:
+          # Nyckel till the-odds-api.com, läggs under Settings → Secrets and variables → Actions.
+          # Saknas den används Svenska Spels startodds.
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          # Körning för hand hämtar alltid odds, schemat bara nära spelstopp (sparar krediter)
+          FORCE_ODDS: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

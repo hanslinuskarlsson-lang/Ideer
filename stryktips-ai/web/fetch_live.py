@@ -11,12 +11,20 @@ Misslyckas hämtningen skrivs en fil utan omgångar, så att publiceringen änd�
 
 import datetime as dt
 import json
+import os
 import sys
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from market_odds import add_market_odds  # noqa: E402
+
 URL = "https://api.www.svenskaspel.se/draw/1/stryktipset/draws"
 KEEP = ("drawNumber", "regCloseTime", "regCloseDescription", "currentNetSale", "drawEvents", "productName")
+
+
+def _name(x):
+    return x.get("name") if isinstance(x, dict) else x
 
 
 def slim_event(e: dict) -> dict:
@@ -29,10 +37,24 @@ def slim_event(e: dict) -> dict:
         "odds": e.get("odds"),
         "match": {
             "matchStart": m.get("matchStart"),
-            "league": {"name": (m.get("league") or {}).get("name")},
+            "league": {"name": (m.get("league") or {}).get("name"),
+                       "country": _name((m.get("league") or {}).get("country"))},
             "participants": [{"type": p.get("type"), "name": p.get("name")} for p in m.get("participants") or []],
         },
     }
+
+
+def odds_due(draw: dict, now: dt.datetime) -> bool:
+    """Spara krediter: hämta odds var gång under de sista 9 timmarna före spelstopp,
+    annars bara vid första körningen på morgonen (06 UTC), eller när jobbet startas för hand."""
+    if os.environ.get("FORCE_ODDS") == "1":
+        return True
+    try:
+        close = dt.datetime.fromisoformat(draw.get("regCloseTime") or "")
+    except ValueError:
+        return False
+    left = (close - now).total_seconds() / 3600
+    return 0 < left <= 9 or (left > 0 and now.hour == 6 and now.minute < 35)
 
 
 def main(out: str) -> None:
@@ -47,10 +69,20 @@ def main(out: str) -> None:
             payload["draws"].append(slim)
     except Exception as e:  # noqa: BLE001 - sidan ska publiceras även om hämtningen fallerar
         payload["error"] = f"{type(e).__name__}: {e}"
+    key = os.environ.get("ODDS_API_KEY", "").strip()
+    now = dt.datetime.now(dt.timezone.utc)
+    for d in payload["draws"]:
+        if key and odds_due(d, now):
+            try:
+                d["oddsApi"] = add_market_odds(d, key)
+            except Exception as e:  # noqa: BLE001
+                d["oddsApi"] = {"errors": [f"{type(e).__name__}"]}
+            d["oddsApi"]["fetched_at"] = now.isoformat(timespec="seconds")
     path = Path(out)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-    print(f"{len(payload['draws'])} öppna omgångar, fel: {payload['error']}")
+    odds = [d.get("oddsApi") for d in payload["draws"] if d.get("oddsApi")]
+    print(f"{len(payload['draws'])} öppna omgångar, fel: {payload['error']}, odds: {odds}")
 
 
 if __name__ == "__main__":

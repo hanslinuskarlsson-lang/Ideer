@@ -107,3 +107,12 @@ tisdag–lördag och lägger den öppna omgången (folkets streck och Svenska Sp
 "Hämta senaste omgången" läser om filen. Schemat körs bara på standardgrenen `main`, och
 GitHub stänger av schemalagda körningar i publika repon efter 60 dagar utan aktivitet
 (starta igen under Actions).
+
+### Aktuella odds från The Odds API
+
+Med en nyckel från the-odds-api.com hämtar jobbet även aktuella odds (`web/market_odds.py`):
+Pinnacle om bolaget finns, annars snittet av bolagen i regionen eu. Utan nyckel används Svenska
+Spels startodds. Lägg nyckeln som repository secret `ODDS_API_KEY` (Settings → Secrets and
+variables → Actions). För att spara krediter (gratisnivån har 500 i månaden, 1 per liga och
+hämtning) hämtas odds var 30:e minut under de sista 9 timmarna före spelstopp, en gång på
+morgonen övriga dagar, och alltid när jobbet startas för hand.
