@@ -6,12 +6,20 @@ nedan är leverantörers egna jämförelser och därför inte neutrala.
 
 ## 1. Stryktipset: matcher, streck, omsättning, utdelning
 
-| Källa | Vad | Åtkomst | Kommentar |
-|---|---|---|---|
-| **Svenska Spels API** | Omgångar, matcher, streck, omsättning, resultat, utdelning | API-nyckel efter mejl till Svenska Spel | Inte öppet. Projektet [pot-bot](https://github.com/kotlinski/pot-bot) beskriver att nyckel fås genom att mejla Svenska Spel. Första steget: ansök om nyckel. |
-| Svenska Spels webbsida | Samma info, synlig på spela.svenskaspel.se/stryktipset | Manuellt eller skrapning | Skrapning kan strida mot villkoren. Manuell inmatning i CSV fungerar som start. |
+Testat 7 december 2026. Svenska Spel har två varianter av sitt JSON-API:
 
-**Att göra:** mejla Svenska Spel och be om API-nyckel för privat analys.
+| Ändpunkt | Nyckel | Svar |
+|---|---|---|
+| `https://api.www.svenskaspel.se/draw/1/stryktipset/draws` | Nej | Öppna omgångar (tom lista när ingen omgång är öppen) |
+| `https://api.www.svenskaspel.se/draw/1/stryktipset/draws/{nr}` | Nej | En omgång: 13 matcher med lag, liga, avspark, `svenskaFolket` (streck, både slutligt och en tidigare referens), `startOdds` (Svenska Spels odds), `tioTidningarsTips`, omsättning |
+| `https://api.www.svenskaspel.se/draw/1/stryktipset/draws/{nr}/result` | Nej | Rätt rad, resultat och `distribution`: antal vinnare och utdelning per rad för 13, 12, 11 och 10 rätt |
+| `https://api.www.svenskaspel.se/external/1/draw/stryktipset/draws` | Ja (`accesskey`) | Svarar 401 Not authenticated utan nyckel. Den officiella partnervarianten. |
+
+- Historiken går tillbaka till åtminstone 2017 (omgång 4500 = juli 2021, 4982 = 5 december 2026).
+- Hämtaren finns i `src/stryktips/collect/svenskaspel.py`. Den cachar varje omgång som en fil och väntar mellan anropen.
+- Fältet `svenskaFolket` har två värden: `one/x/two` (senaste) och `refOne/refX/refTwo` (en tidigare tidpunkt samma dag). Vid hämtning efter spelstopp är `one/x/two` folkets slutliga streck.
+- Ändpunkterna utan nyckel är inofficiella och odokumenterade. Webbplatsen själv använder dem, men de kan ändras utan förvarning, och det finns ingen uttrycklig tillåtelse att använda dem. För privat analys med få anrop är risken låg. För något som delas eller körs i större skala: be Svenska Spel om nyckel till `external`-varianten, som enligt [pot-bot](https://github.com/kotlinski/pot-bot) fås genom att mejla dem.
+- Exemplet [Stryktipset-Website-API-Integration](https://github.com/lagerqvisst/Stryktipset-Website-API-Integration) som brukar nämnas är en skoluppgift som hämtar från en egen tjänst på Heroku, inte från Svenska Spel, och går inte att använda.
 
 ## 2. Odds
 

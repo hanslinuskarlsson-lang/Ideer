@@ -1,0 +1,88 @@
+"""Poolmodell för Stryktipset: hur många vinnare blir det, och vad blir utdelningen?
+
+Antaganden (Stryktipset enligt offentliga sammanställningar, kontrollera mot Svenska Spel):
+- radpris 1 kr, 65 % av omsättningen betalas tillbaka
+- vinstpotten fördelas 13 rätt 40 %, 12 rätt 15 %, 11 rätt 12 %, 10 rätt 25 % (8 % till fond)
+- folkets rader är oberoende per match och följer streckprocenten
+- jackpottar, miljongaranti och minsta utdelning per vinstgrupp ingår inte
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+PAYOUT_RATIO = 0.65
+SHARES = {13: 0.40, 12: 0.15, 11: 0.12, 10: 0.25}
+
+
+@dataclass
+class PoolParams:
+    turnover_sek: float = 45_000_000
+    payout_ratio: float = PAYOUT_RATIO
+    shares: dict | None = None
+
+    def share(self, k: int) -> float:
+        return (self.shares or SHARES).get(k, 0.0)
+
+
+def correct_count_dist(p_correct: np.ndarray) -> np.ndarray:
+    """Poisson-binomial: fördelning av antal rätt.
+
+    p_correct: (S, 13) sannolikhet att en folkrad har rätt tecken per match.
+    Returnerar (S, 14) där kolumn k = P(k rätt).
+    """
+    S, n = p_correct.shape
+    dist = np.zeros((S, n + 1))
+    dist[:, 0] = 1.0
+    for i in range(n):
+        p = p_correct[:, i : i + 1]
+        shifted = np.zeros_like(dist)
+        shifted[:, 1:] = dist[:, :-1]
+        dist = dist * (1 - p) + shifted * p
+    return dist
+
+
+def own_rows_by_correct(hit: np.ndarray, sizes: np.ndarray) -> np.ndarray:
+    """Antal egna rader med k rätt i ett fullt system.
+
+    hit:   (S, 13) 1 om utfallet finns bland systemets tecken i matchen
+    sizes: (13,) antal tecken per match i systemet
+    Returnerar (S, 14).
+    """
+    S, n = hit.shape
+    poly = np.zeros((S, n + 1))
+    poly[:, 0] = 1.0
+    for i in range(n):
+        c = hit[:, i : i + 1].astype(float)
+        wrong = sizes[i] - c
+        shifted = np.zeros_like(poly)
+        shifted[:, 1:] = poly[:, :-1]
+        poly = poly * wrong + shifted * c
+    return poly
+
+
+def system_return(
+    outcomes: np.ndarray,      # (S, 13) int 0/1/2
+    p_folk: np.ndarray,        # (13, 3)
+    picks: np.ndarray,         # (13, 3) bool
+    params: PoolParams,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Återbetalning i kr per scenario, varav från 13 rätt, samt egna rader per antal rätt (S, 14)."""
+    S, n = outcomes.shape
+    idx = np.arange(n)
+    p_correct = p_folk[idx, outcomes]                 # (S, 13)
+    hit = picks[idx, outcomes]                        # (S, 13)
+    folk = correct_count_dist(p_correct) * params.turnover_sek
+    own = own_rows_by_correct(hit, picks.sum(axis=1))
+    pot = params.turnover_sek * params.payout_ratio
+    ret = np.zeros(S)
+    ret13 = np.zeros(S)
+    for k in (10, 11, 12, 13):
+        winners = folk[:, k] + own[:, k]
+        per_row = np.where(winners > 0, pot * params.share(k) / np.maximum(winners, 1e-9), 0.0)
+        ret += own[:, k] * per_row
+        if k == 13:
+            ret13 = own[:, k] * per_row
+    return ret, ret13, own

@@ -21,7 +21,18 @@ stryktips-ai/
 │   ├── odds.py            Odds → rättvisa sannolikheter (proportionell, power, Shin)
 │   ├── value.py           Värdekvot, radvärde, utdelningsestimat, systembyggare
 │   ├── io.py              Läs omgång från CSV
-│   └── cli.py             Kommandorad
+│   ├── cli.py             Kommandorad
+│   ├── collect/
+│   │   └── svenskaspel.py Hämtar omgångar, streck och utdelning från Svenska Spel
+│   └── backtest/
+│       ├── data.py        Historiska odds och resultat från football-data.co.uk
+│       ├── calibration.py Del A: hur träffsäkra är oddsen
+│       ├── pool.py        Poolmodell: antal vinnare och utdelning
+│       ├── simulate.py    Del B: simulerade omgångar med en folkmodell
+│       └── real.py        Del C: riktiga omgångar med faktiska streck och utdelning
+├── web/
+│   ├── index.html         Webbverktyget (kupong, systembygge, backtest)
+│   └── build.py           Bygger web/dist/index.html med backtestresultaten
 ├── data/exempel/
 │   └── omgang_exempel.csv Exempelomgång (påhittade odds och streck)
 └── tests/
@@ -29,14 +40,21 @@ stryktips-ai/
 
 ## Kom igång
 
-Inga beroenden utöver Python 3.10+ (pytest för tester).
+Analysverktyget har inga beroenden utöver Python 3.10+. Backtestet kräver numpy, testerna pytest.
 
 ```bash
 cd stryktips-ai
 PYTHONPATH=src python3 -m stryktips data/exempel/omgang_exempel.csv \
     --vikter pinnacle=3,unibet=1 --rader 96 --omsattning 60000000
 python3 -m pytest -q
+
+# Backtest
+PYTHONPATH=src python3 -m stryktips.collect.svenskaspel 4700 4982   # hämta omgångar (cachas)
+PYTHONPATH=src python3 -m stryktips.backtest --ladda-ned           # odds från football-data.co.uk
+python3 web/build.py                                               # bygg webbsidan med resultaten
 ```
+
+Resultaten beskrivs i [docs/backtest.md](docs/backtest.md).
 
 ### Inparametrar
 
