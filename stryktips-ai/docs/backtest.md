@@ -87,3 +87,31 @@ en gång (omgång 4742), men på en rad som 1 713 andra också hade, så den gav
 - Fulla system. Reducerade system och val av omgångar med jackpott är inte testade.
 - Egna raders påverkan på utdelningen räknas i modellen men inte i det faktiska utfallet
   (försumbar effekt med 96 rader).
+
+## Del D: reducerade system
+
+Samma 257 omgångar. Ett grundsystem på upp till 1 296 rader (värdevikt 1) reduceras till
+96 rader och jämförs med ett fullt system på 96 rader. Faktisk vinst = Svenska Spels
+verkliga utdelning. Kör: `PYTHONPATH=src python3 -m stryktips.backtest`.
+
+| Variant | Insats | Vinst | Faktisk | Modell | 11+ | 12+ | 13 | Största vinst |
+|---|---|---|---|---|---|---|---|---|
+| Fullt system, 96 rader | 20 319 | 7 239 | 36 % | 125 % | 30 | 7 | 0 | 2 915 kr |
+| Värde: 96 av ~1 300 | 24 672 | 15 700 | 64 % | 206 % | 18 | 6 | 1 | 4 085 kr |
+| Blandat 0,5: 96 av ~1 300 | 24 672 | 16 590 | 67 % | 176 % | 33 | 6 | 1 | 3 863 kr |
+| Blandat 0,8: 96 av ~1 300 | 24 672 | 12 256 | 50 % | 148 % | 45 | 8 | 0 | 1 315 kr |
+| Garanti 12 rätt av ~650 | 20 270 | 6 844 | 34 % | 134 % | 29 | 5 | 0 | 1 105 kr |
+
+- Värdeviktad reducering ger nästan dubbelt så mycket tillbaka som ett fullt system med
+  samma antal rader. Ingen enskild vinst förklarar skillnaden: den största var 4 085 kr.
+- Klassisk garantireducering ger inget utöver det fulla systemet. Garantin gäller bara
+  när alla matcher hamnar inom grundsystemet, och den väljer rader efter täckning, inte värde.
+- Fortfarande under 100 %. 13-rättsträffen (omgång 4742) var en folklig rad med låg utdelning.
+
+### Hur reduceringen fungerar
+
+Se `src/stryktips/reduce.py`. Förväntad utdelning per rad räknas exakt för 13 och 12 rätt
+(raden och dess 26 grannar som utfall, med folkets antal vinnare och 15-kronorsregeln) och
+med Monte Carlo för 10 och 11 rätt. En första version räknade allt med Monte Carlo. Den
+valde systematiskt rader som råkade sammanfalla med ett sällsynt dragit utfall, vilket
+gav orimliga värden på 5 kr per krona.

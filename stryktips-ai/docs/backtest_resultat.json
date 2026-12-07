@@ -1260,5 +1260,77 @@
     }
    }
   ]
- }
+ },
+ "reduced": [
+  {
+   "strategy": "Fullt system, 96 rader",
+   "rounds": 257,
+   "cost": 20319.0,
+   "realized_return": 7239.0,
+   "expected_return": 25347.58761429946,
+   "rounds_with_11plus": 30,
+   "rounds_with_12plus": 7,
+   "rounds_with_13": 0,
+   "best_win": 2915.0,
+   "best_win_draw": 4827,
+   "realized_roi": 0.35626753285102614,
+   "expected_roi": 1.2474820421427955
+  },
+  {
+   "strategy": "Värde: 96 av ~1 300",
+   "rounds": 257,
+   "cost": 24672.0,
+   "realized_return": 15700.0,
+   "expected_return": 50916.823648676036,
+   "rounds_with_11plus": 18,
+   "rounds_with_12plus": 6,
+   "rounds_with_13": 1,
+   "best_win": 4085.0,
+   "best_win_draw": 4742,
+   "realized_roi": 0.6363488975356679,
+   "expected_roi": 2.0637493372517848
+  },
+  {
+   "strategy": "Blandat 0,5: 96 av ~1 300",
+   "rounds": 257,
+   "cost": 24672.0,
+   "realized_return": 16590.0,
+   "expected_return": 43502.26691331487,
+   "rounds_with_11plus": 33,
+   "rounds_with_12plus": 6,
+   "rounds_with_13": 1,
+   "best_win": 3863.0,
+   "best_win_draw": 4742,
+   "realized_roi": 0.6724221789883269,
+   "expected_roi": 1.7632241777446038
+  },
+  {
+   "strategy": "Blandat 0,8: 96 av ~1 300",
+   "rounds": 257,
+   "cost": 24672.0,
+   "realized_return": 12256.0,
+   "expected_return": 36463.71733227348,
+   "rounds_with_11plus": 45,
+   "rounds_with_12plus": 8,
+   "rounds_with_13": 0,
+   "best_win": 1315.0,
+   "best_win_draw": 4771,
+   "realized_roi": 0.496757457846952,
+   "expected_roi": 1.4779392563340419
+  },
+  {
+   "strategy": "Garanti 12 rätt av ~650",
+   "rounds": 257,
+   "cost": 20270.0,
+   "realized_return": 6844.0,
+   "expected_return": 27088.09562747465,
+   "rounds_with_11plus": 29,
+   "rounds_with_12plus": 5,
+   "rounds_with_13": 0,
+   "best_win": 1105.0,
+   "best_win_draw": 4806,
+   "realized_roi": 0.33764183522446967,
+   "expected_roi": 1.336363869140338
+  }
+ ]
 }

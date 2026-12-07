@@ -13,6 +13,7 @@ from .calibration import calibration_table, outcome_shares, scores
 from .data import DEFAULT_LEAGUES, DEFAULT_SEASONS, RAW_DIR, download, load_matches
 from .pool import PoolParams
 from .real import load_draws, run_real
+from .reduced import run_reduced
 from .simulate import FOLK_SCENARIOS, build_rounds, run
 
 OUT = Path(__file__).resolve().parents[3] / "docs" / "backtest_resultat.json"
@@ -77,6 +78,15 @@ def main(argv=None) -> None:
                   f"{d['expected_roi_13']:>5.0%} {d['rounds_with_10plus']:>5} {d['rounds_with_11plus']:>4} "
                   f"{d['rounds_with_12plus']:>4} {d['rounds_with_13']:>3}")
 
+    reduced = None
+    if draws:
+        print("\nDel D: reducerade system på riktiga omgångar")
+        reduced = run_reduced(draws, all_matches)
+        for r in reduced:
+            print(f"  {r['strategy']:<28} insats {r['cost']:>7,.0f} vinst {r['realized_return']:>8,.0f} "
+                  f"faktisk {r['realized_roi']:>4.0%} modell {r['expected_roi']:>5.0%}  11+ {r['rounds_with_11plus']:>3} "
+                  f"12+ {r['rounds_with_12plus']:>2} 13 {r['rounds_with_13']}  största vinst {r['best_win']:,.0f} kr")
+
     payload = {
         "matches": len(matches),
         "rounds": len(rounds),
@@ -90,6 +100,7 @@ def main(argv=None) -> None:
         "folk_models": [vars(f) for f in FOLK_SCENARIOS],
         "results": [r.as_dict() for r in results],
         "real": real,
+        "reduced": reduced,
     }
     args.ut.parent.mkdir(parents=True, exist_ok=True)
     args.ut.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")

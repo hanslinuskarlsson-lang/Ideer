@@ -72,3 +72,31 @@ def load_round(
         )
     matches.sort(key=lambda m: m.nr)
     return matches
+
+
+def load_svenskaspel(draw_number: int | None = None, method: str = "power") -> tuple[list[Match], float]:
+    """Läs en omgång direkt från Svenska Spels API (öppen omgång om inget nummer ges).
+
+    Verklig sannolikhet tas från Svenska Spels egna odds (startOdds), som är mjukare än
+    Pinnacles. Returnerar matcherna och omsättningen hittills.
+    """
+    from .collect.svenskaspel import fetch_draw, open_draws, parse
+    from .odds import fair_probs
+
+    if draw_number is None:
+        draws = open_draws()
+        if not draws:
+            raise ValueError("Ingen öppen Stryktipsomgång just nu")
+        payload = {"draw": draws[0], "result": None}
+    else:
+        payload = fetch_draw(draw_number) or {}
+    d = parse(payload)
+    if not d:
+        raise ValueError("Hittade ingen omgång")
+    ms = []
+    for e in d.events:
+        if not e.streck or not e.start_odds:
+            raise ValueError(f"Match {e.nr} saknar streck eller odds")
+        ms.append(Match(nr=e.nr, home=e.home, away=e.away, p_true=fair_probs(e.start_odds, method),
+                        p_folk=normalize(e.streck)))
+    return ms, d.turnover_sek or 0.0

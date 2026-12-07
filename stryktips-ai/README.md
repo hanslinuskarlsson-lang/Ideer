@@ -22,6 +22,7 @@ stryktips-ai/
 │   ├── value.py           Värdekvot, radvärde, utdelningsestimat, systembyggare
 │   ├── io.py              Läs omgång från CSV
 │   ├── cli.py             Kommandorad
+│   ├── reduce.py          Reducerade system (värde, blandat, garanti) och export till Svenska Spel
 │   ├── collect/
 │   │   └── svenskaspel.py Hämtar omgångar, streck och utdelning från Svenska Spel
 │   └── backtest/
@@ -47,6 +48,10 @@ cd stryktips-ai
 PYTHONPATH=src python3 -m stryktips data/exempel/omgang_exempel.csv \
     --vikter pinnacle=3,unibet=1 --rader 96 --omsattning 60000000
 python3 -m pytest -q
+
+# Hämta öppen omgång från Svenska Spel, bygg 1 296-raders grundsystem,
+# reducera till 96 rader och skriv fil för Externa systemspel
+PYTHONPATH=src python3 -m stryktips --svenskaspel --rader 1296 --reducera blandat --till 96 --fil stryktipset.txt
 
 # Backtest
 PYTHONPATH=src python3 -m stryktips.collect.svenskaspel 4700 4982   # hämta omgångar (cachas)
@@ -84,3 +89,11 @@ Ett bolag går också: `odds_1,odds_x,odds_2`. Streck anges i procent.
   eller sämre än snittet utdelningen blir. Över 1 är bra.
 
 Läs mer i [docs/arkitektur.md](docs/arkitektur.md) och [docs/datakallor.md](docs/datakallor.md).
+
+## Spela på Svenska Spel
+
+Filen från `--fil` (eller knappen på webbsidan) följer Svenska Spels filspecifikation för
+Externa systemspel: första raden `Stryktipset`, sedan `E,1,X,2,...` per enkelrad eller
+`M96,1X,2,...` per M-system. Ladda upp den inloggad på
+spela.svenskaspel.se/stryktipset/externa-systemspel, granska och betala. Spelet syns sedan
+under Mina spel, även i appen. Max 10 000 enkelrader och 20 000 kr per fil.

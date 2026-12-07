@@ -29,7 +29,10 @@ def main():
         for r in real["results"]:
             for k in ("per_year", "hit13_draws"):
                 r.pop(k, None)
-    payload = {"real": real, "caveat": CAVEAT}
+    reduced = [{k: r[k] for k in ("strategy", "cost", "realized_return", "realized_roi", "expected_roi",
+                                  "rounds_with_12plus", "rounds_with_13", "best_win")}
+               for r in data.get("reduced") or []]
+    payload = {"real": real, "reduced": reduced, "caveat": CAVEAT}
     html = SRC.read_text(encoding="utf-8")
     marker = "/*BACKTEST*/null/*END*/"
     assert marker in html, "markör saknas i index.html"

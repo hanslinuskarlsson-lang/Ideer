@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stryktipsanalys</title>
-<meta name="claude:search" content="Ett analysverktyg för Stryktipset som jämför verklig sannolikhet från odds med folkets streckprocent och bygger ett system inom en radbudget. Man klistrar in en omgång, ställer in budget och värdevikt, och ser en kupong där varje tecken färgas efter värdekvot och de valda tecknen är markerade. Under kupongen visas en backtest på riktiga omgångar. Liknar en tipskupong kombinerad med en kalkylator.">
+<meta name="claude:search" content="Ett analysverktyg för Stryktipset som jämför verklig sannolikhet från odds med folkets streckprocent, bygger ett system och reducerar det till en radbudget efter värde, täckning eller garanti. Kupongen färgas efter värdekvot, och de reducerade raderna kan laddas ned som textfil för Svenska Spels externa systemspel. Under verktyget visas en backtest på riktiga omgångar. Liknar en tipskupong med systemprogram.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -94,6 +94,15 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 .track .t{background:var(--ink);height:3px;opacity:.75}
 .bt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 .note{border-left:3px solid var(--claret);padding:4px 12px;margin:14px 0;max-width:72ch}
+.red{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;margin-top:14px;align-items:start}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.modes label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:4px;background:var(--field);cursor:pointer;font-weight:500}
+.modes input{accent-color:var(--teal);width:18px;height:18px;margin:0}
+.modes label:has(input:checked){border-color:var(--ink);font-weight:600}
+.steps{margin:8px 0 0;padding-left:1.2em}
+.steps li{margin:4px 0}
+.rowlist{font:13.5px/1.5 ui-monospace,Menlo,monospace;max-height:260px;overflow:auto;background:var(--field);border-radius:4px;padding:8px 10px;margin-top:10px;white-space:pre}
+@media(max-width:860px){.red{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.tool,.data,.bt{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.chead,.crow{grid-template-columns:22px repeat(3,minmax(0,1fr));row-gap:4px}.chead span:nth-child(2){display:none}.chead span:nth-child(3){grid-column-start:2}.mt{grid-column:2/-1}.crow>.box:nth-child(3){grid-column-start:2}.nr{grid-row:1/3;align-self:start;padding-top:2px}.box{height:50px}.mt small{display:inline;margin-left:6px}.mt b{display:inline}table{font-size:13px}th,td{padding:6px 4px}}
 @media(prefers-reduced-motion:reduce){.box{transition:none}}
@@ -138,7 +147,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
     </div>
     <div class="card">
      <div class="ctl"><div class="top"><label for="budget">Max antal rader</label><output id="budgetv"></output></div>
-      <input type="range" id="budget" min="0" max="10" step="1" value="7"></div>
+      <input type="range" id="budget" min="0" max="14" step="1" value="7"></div>
      <div class="ctl"><div class="top"><label for="vw">Värdevikt</label><output id="vwv"></output></div>
       <input type="range" id="vw" min="0" max="3" step="0.25" value="1">
       <div class="hint">0 = träffa så ofta som möjligt, 3 = jaga skrällar folket missat</div></div>
@@ -153,6 +162,48 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
   </div>
  </div>
 </main>
+
+<section class="band" id="reducera" style="padding-top:0">
+ <div class="wrap">
+  <h2>Reducera och spela på Svenska Spel</h2>
+  <p>Kupongen ovan är grundsystemet. Dra upp max antal rader (till exempel 1 296) och reducera sedan ned till en budget. Raderna väljs efter förväntad utdelning, täckning eller med garanti, och kan laddas upp som Externa systemspel.</p>
+  <div class="red">
+   <div class="card">
+    <div class="small" id="basetxt"></div>
+    <div class="modes" role="radiogroup" aria-label="Sätt att reducera">
+     <label><input type="radio" name="rmode" value="blandat" checked> Blandat</label>
+     <label><input type="radio" name="rmode" value="varde"> Max värde</label>
+     <label><input type="radio" name="rmode" value="g12"> Garanti 12 rätt</label>
+     <label><input type="radio" name="rmode" value="g11"> Garanti 11 rätt</label>
+    </div>
+    <div class="ctl" id="safetyctl"><div class="top"><label for="safety">Säkerhet</label><output id="safetyv"></output></div>
+     <input type="range" id="safety" min="0" max="1" step="0.1" value="0.5">
+     <div class="hint">0 = bara förväntad utdelning, 1 = så många 12-rättare som möjligt</div></div>
+    <div class="ctl" id="targetctl"><div class="top"><label for="target">Antal rader efter reducering</label><output id="targetv"></output></div>
+     <input type="range" id="target" min="0" max="9" step="1" value="4"></div>
+    <p class="small" id="garnote" hidden>Garanti: om alla matcher slutar inom grundsystemets tecken har minst en rad 12 (eller 11) rätt. Antalet rader bestäms av garantin.</p>
+    <div class="btns"><button class="btn" id="dored" type="button">Reducera</button><button class="btn ghost" id="domsys" type="button">Spela grundsystemet som M-system</button></div>
+    <div class="msg" id="redmsg"></div>
+   </div>
+   <div class="card" aria-live="polite">
+    <div class="figs" style="margin-top:0">
+     <div><b id="r_rows">–</b><span>rader att spela</span></div>
+     <div><b id="r_ev">–</b><span>förväntad återbetalning per krona (modell)</span></div>
+     <div><b id="r_12">–</b><span>chans till minst 12 rätt</span></div>
+     <div><b id="r_13">–</b><span>chans till 13 rätt</span></div>
+    </div>
+    <div class="rowlist" id="r_list" aria-label="Fil för Externa systemspel">Tryck Reducera.</div>
+    <div class="btns"><button class="btn" id="r_dl" type="button" hidden>Ladda ned textfil</button><button class="btn ghost" id="r_copy" type="button">Kopiera filinnehållet</button></div>
+    <div class="msg" id="r_msg"></div>
+    <ol class="steps small">
+     <li>Ladda ned filen, eller kopiera innehållet och spara det som en .txt-fil.</li>
+     <li>Logga in på spela.svenskaspel.se/stryktipset/externa-systemspel och tryck Ladda upp fil.</li>
+     <li>Granska raderna och betala. Spelet syns sedan under Mina spel, även i appen.</li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
 
 <section class="band" style="background:var(--paper)">
  <div class="wrap data">
@@ -189,6 +240,9 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
     <h3>Strategier, högst 96 rader per omgång</h3>
     <div class="scroll"><table id="bttable"></table></div>
     <p class="small" id="btnote"></p>
+    <h3>Reducerade system</h3>
+    <div class="scroll"><table id="redtable"></table></div>
+    <p class="small">Grundsystem på cirka 1 300 rader (garanti: cirka 650) med värdevikt 1, reducerat till 96 rader. Samma omgångar som ovan.</p>
    </div>
   </div>
   <div class="note" id="caveat" hidden></div>
@@ -214,7 +268,7 @@ const EXAMPLE = `nr,hemma,borta,odds_1,odds_x,odds_2,streck_1,streck_x,streck_2
 12,Wolverhampton,Southampton,1.82,4.00,4.30,57,24,19
 13,Peterborough,Oxford,2.48,3.65,2.60,27,27,46`;
 const S = ["1","X","2"];
-const BUDGETS = [1,2,4,8,16,24,48,96,192,288,576];
+const BUDGETS = [1,2,4,8,16,24,48,96,192,288,576,864,1296,1944,2592];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = (x, d=0) => x.toLocaleString("sv-SE", {minimumFractionDigits:d, maximumFractionDigits:d});
@@ -306,7 +360,7 @@ function parseSS(obj, method){
 }
 
 // --- tillstånd och rendering ---
-let ms = [], locks = {}, label = EXAMPLE_LABEL, raw = EXAMPLE;
+let ms = [], locks = {}, label = EXAMPLE_LABEL, raw = EXAMPLE, lastPicks = null, exportText = "";
 function load(text, quiet){
   const method = $("method").value;
   try {
@@ -329,6 +383,7 @@ function render(){
   $("budgetv").textContent = budget; $("vwv").textContent = fmt(w,2); $("minvv").textContent = fmt(minV,2); $("turnv").textContent = fmt(turn/1e6) + " mkr";
   $("src").textContent = label;
   const picks = build(ms, budget, minV, w, locks);
+  lastPicks = picks;
   $("rows").innerHTML = ms.map((m,mi) => `<div class="crow"><span class="nr">${m.nr}</span><span class="mt"><b>${esc(m.home)} – ${esc(m.away)}</b>${m.league?`<small>${esc(m.league)}</small>`:""}</span>${
     S.map((s,i) => { const v=val(m,i), L=(locks[mi]||{})[s];
       return `<button type="button" class="box${picks[mi].has(s)?" on":""}${L?" lock-"+L:""}" style="background:${tint(v)}" data-m="${mi}" data-s="${s}" aria-pressed="${picks[mi].has(s)}" aria-label="Match ${m.nr} tecken ${s}, värdekvot ${fmt(v,2)}"><span class="v">${fmt(v,2)}</span><span class="pp">${fmt(100*m.pt[i])}/${fmt(100*m.pf[i])}</span></button>` }).join("")
@@ -349,6 +404,8 @@ function render(){
   $("pay").textContent = fmt(Math.round(payLikely/1000)*1000) + " kr";
   $("ev").textContent = fmt(ev/n,2) + " kr";
   $("sys").textContent = picks.map((p,i)=>(i+1)+":"+S.filter(s=>p.has(s)).join("")).join("  ");
+  $("basetxt").textContent = "Grundsystem: " + fmt(n) + " rader från kupongen ovan.";
+  clearReduced();
 }
 
 $("rows").addEventListener("click", e => {
@@ -381,6 +438,9 @@ function renderBacktest(){
     B.results.map(r => `<tr><td>${esc(r.strategy)}</td><td>${fmt(r.cost)}</td><td>${fmt(r.realized_return)}</td><td class="${cls(r.realized_roi)}">${pct(r.realized_roi)}</td><td class="${cls(r.expected_roi)}">${pct(r.expected_roi)}</td><td class="${cls(r.model_spread.roi_median)}">${pct(r.model_spread.roi_median)}<br><span class="small">${pct(r.model_spread.roi_p10)}–${pct(r.model_spread.roi_p90)}</span></td><td>${r.rounds_with_12plus}</td></tr>`).join("")}</tbody>`;
   const pc = B.pool_model_check;
   $("btnote").textContent = `Andel av insatsen som kom tillbaka. Faktisk = verklig utdelning. Modell, medel = förväntat värde om oddsen stämmer. Modell, typiskt = medianutfallet för ${fmt(B.draws_used)} omgångar, med 10–90 %-intervall under. Medel och typiskt skiljer sig för att vinsten kommer från sällsynta storvinster. Poolmodellen träffar den faktiska utdelningen inom några procent (10 rätt ${fmt(pc["10"].payout_median_actual_over_predicted,2)}, 12 rätt ${fmt(pc["12"].payout_median_actual_over_predicted,2)} faktisk/förutsagd).`;
+  const RD = BACKTEST.reduced || [];
+  $("redtable").innerHTML = RD.length ? `<thead><tr><th>Variant</th><th>Insats</th><th>Vinst</th><th>Faktisk</th><th>Modell</th><th>12+</th><th>13</th></tr></thead><tbody>${
+    RD.map(r => `<tr><td>${esc(r.strategy)}</td><td>${fmt(r.cost)}</td><td>${fmt(r.realized_return)}</td><td class="${cls(r.realized_roi)}">${pct(r.realized_roi)}</td><td class="${cls(r.expected_roi)}">${pct(r.expected_roi)}</td><td>${r.rounds_with_12plus}</td><td>${r.rounds_with_13}</td></tr>`).join("")}</tbody>` : "";
   if (BACKTEST.caveat){ $("caveat").textContent = BACKTEST.caveat; $("caveat").hidden = false }
 }
 
@@ -390,6 +450,118 @@ $("input").value = start;
 load(start, true);
 if (!ms.length){ $("input").value = EXAMPLE; load(EXAMPLE, true) }
 renderBacktest();
+
+// --- reducering (samma metod som reduce.py) ---
+const TARGETS = [24,48,64,80,96,128,192,256,384,500];
+const SHARES = {10:.25, 11:.12, 12:.15, 13:.40};
+function folkDist(pc){ const d=new Float64Array(14); d[0]=1; for(let i=0;i<13;i++){ const p=pc[i]; for(let k=i+1;k>0;k--) d[k]=d[k]*(1-p)+d[k-1]*p; d[0]*=1-p } return d }
+function payFor(out, T){ // utdelning per rad för 10..13 rätt givet utfall, med 15-kronorsregeln
+  const pc=new Float64Array(13); for(let i=0;i<13;i++) pc[i]=ms[i].pf[out[i]];
+  const d=folkDist(pc), pot=T*0.65, pay=new Float64Array(14); let moved=0;
+  for (const k of [10,11,12]){ const a=pot*SHARES[k]/Math.max(d[k]*T+1,1); if(a<15){ moved+=pot*SHARES[k] } else pay[k]=a }
+  pay[13]=(pot*SHARES[13]+moved)/Math.max(d[13]*T+1,1); return pay;
+}
+function rng(seed){ let s=seed>>>0||1; return ()=>{ s=Math.imul(s,1664525)+1013904223>>>0; return s/4294967296 } }
+function reduceRows(picks, mode, target, safety, T){
+  const opts=picks.map(p=>S.map((s,i)=>p.has(s)?i:-1).filter(i=>i>=0));
+  const R=opts.reduce((a,o)=>a*o.length,1);
+  if (R>20000) throw new Error("Grundsystemet har "+fmt(R)+" rader. Max 20 000.");
+  const rows=new Int8Array(R*13);
+  for(let r=0;r<R;r++){ let x=r; for(let i=12;i>=0;i--){ const o=opts[i]; rows[r*13+i]=o[x%o.length]; x=Math.floor(x/o.length) } }
+  // exakt EV för 13 och 12 rätt
+  const ev=new Float64Array(R), prow=new Float64Array(R), out=new Int8Array(13);
+  for(let r=0;r<R;r++){
+    let p=1; for(let i=0;i<13;i++){ out[i]=rows[r*13+i]; p*=ms[i].pt[out[i]] } prow[r]=p;
+    let e=p*payFor(out,T)[13];
+    for(let i=0;i<13;i++){ const o=out[i]; for(const d of [1,2]){ const n=(o+d)%3; out[i]=n; e+=p/ms[i].pt[o]*ms[i].pt[n]*payFor(out,T)[12]; } out[i]=o }
+    ev[r]=e;
+  }
+  // Monte Carlo för 10–11 rätt och täckning
+  const SIM=800, rand=rng(12345), outs=new Int8Array(SIM*13), pay10=new Float64Array(SIM), pay11=new Float64Array(SIM);
+  for(let s=0;s<SIM;s++){ for(let i=0;i<13;i++){ const u=rand(), pt=ms[i].pt; outs[s*13+i]= u<pt[0]?0:u<pt[0]+pt[1]?1:2 } const pw=payFor(outs.subarray(s*13,s*13+13),T); pay10[s]=pw[10]; pay11[s]=pw[11] }
+  const C=new Uint8Array(R*SIM);
+  for(let r=0;r<R;r++){ let lo=0; for(let s=0;s<SIM;s++){ let c=0; for(let i=0;i<13;i++) c+=rows[r*13+i]===outs[s*13+i]; C[r*SIM+s]=c; lo+= c===10?pay10[s]:c===11?pay11[s]:0 } ev[r]+=lo/SIM }
+  let evmax=0; for(let r=0;r<R;r++) if(ev[r]>evmax) evmax=ev[r];
+  let chosen=[];
+  if (mode==="varde"){ chosen=[...ev.keys()].sort((a,b)=>ev[b]-ev[a]).slice(0,target) }
+  else if (mode==="blandat"){
+    const cov=new Uint8Array(SIM), taken=new Uint8Array(R), dc=r=>{ let n=0; for(let s=0;s<SIM;s++) if(!cov[s]&&C[r*SIM+s]>=12) n++; return n };
+    let c0=1; for(let r=0;r<R;r++) c0=Math.max(c0,dc(r));
+    const bound=new Float64Array(R); for(let r=0;r<R;r++) bound[r]=(1-safety)*ev[r]/evmax+safety*dc(r)/c0;
+    for(let k=0;k<Math.min(target,R);k++){
+      for(;;){ let b=-1,bv=-1; for(let r=0;r<R;r++) if(!taken[r]&&bound[r]>bv){bv=bound[r];b=r}
+        const g=(1-safety)*ev[b]/evmax+safety*dc(b)/c0; bound[b]=g;
+        let second=-1; for(let r=0;r<R;r++) if(!taken[r]&&r!==b&&bound[r]>second) second=bound[r];
+        if (g>=second-1e-12){ taken[b]=1; chosen.push(b); for(let s=0;s<SIM;s++) if(C[b*SIM+s]>=12) cov[s]=1; break } }
+    }
+  } else {
+    const radius = mode==="g12"?1:2, key=new Int32Array(R), pos=new Map();
+    for(let r=0;r<R;r++){ let k=0; for(let i=0;i<13;i++) k=k*3+rows[r*13+i]; key[r]=k; pos.set(k,r) }
+    const pw=[]; { let x=1; for(let i=12;i>=0;i--){ pw[i]=x; x*=3 } }
+    const neigh=new Array(R);
+    for(let r=0;r<R;r++){ const set=new Set([r]); let front=[key[r]];
+      for(let d=0;d<radius;d++){ const nx=[]; for(const k of front) for(let i=0;i<13;i++){ const cur=Math.floor(k/pw[i])%3; for(const a of opts[i]) if(a!==cur){ const k2=k+(a-cur)*pw[i], j=pos.get(k2); if(j!==undefined&&!set.has(j)){ set.add(j); nx.push(k2) } } } front=nx }
+      neigh[r]=Int32Array.from(set) }
+    const unc=new Uint8Array(R).fill(1); let left=R;
+    while(left>0){ let b=-1,bv=-1; for(let r=0;r<R;r++){ let n=0; for(const j of neigh[r]) n+=unc[j]; const g=n+0.5*ev[r]/evmax; if(g>bv){bv=g;b=r} }
+      chosen.push(b); for(const j of neigh[b]) if(unc[j]){unc[j]=0;left--} }
+  }
+  let p13=0, evs=0; const best=new Uint8Array(SIM);
+  for(const r of chosen){ p13+=prow[r]; evs+=ev[r]; for(let s=0;s<SIM;s++) if(C[r*SIM+s]>best[s]) best[s]=C[r*SIM+s] }
+  let p12=0; for(let s=0;s<SIM;s++) p12+=best[s]>=12;
+  return {R, rows:chosen.map(r=>Array.from(rows.subarray(r*13,r*13+13))), ev:evs, p13, p12:p12/SIM};
+}
+function clearReduced(){
+  exportText = ""; ["r_rows","r_ev","r_12","r_13"].forEach(id => { $(id).textContent = "–"; $(id).className = "" });
+  $("r_list").textContent = "Tryck Reducera."; $("r_msg").textContent = ""; $("redmsg").textContent = "";
+}
+function showExport(text, rowsN, msg){
+  exportText = text; const lines=text.trim().split("\n");
+  $("r_list").textContent = lines.slice(0,400).join("\n") + (lines.length>400 ? "\n… ("+fmt(lines.length-401)+" rader till)" : "");
+  $("r_msg").textContent = msg || "";
+}
+function runReduce(){
+  if(!lastPicks) return;
+  const mode=document.querySelector('input[name=rmode]:checked').value, target=TARGETS[+$("target").value], safety=+$("safety").value, T=+$("turn").value*1e6;
+  $("redmsg").className="msg"; $("redmsg").textContent="Räknar …";
+  setTimeout(()=>{
+    try{
+      const t0=performance.now(), res=reduceRows(lastPicks, mode, target, safety, T);
+      const n=res.rows.length;
+      $("r_rows").textContent=fmt(n); $("r_ev").textContent=fmt(res.ev/n,2)+" kr"; $("r_ev").className=res.ev/n>=1?"pos":"neg";
+      $("r_12").textContent=pct(res.p12,1); $("r_13").textContent=res.p13>=0.001?pct(res.p13,2):"1 på "+fmt(Math.round(1/res.p13));
+      showExport("Stryktipset\n"+res.rows.map(r=>"E,"+r.map(i=>S[i]).join(",")).join("\n")+"\n", n);
+      $("redmsg").textContent=`${fmt(n)} av ${fmt(res.R)} rader, klart på ${fmt((performance.now()-t0)/1000,1)} s.`;
+    }catch(e){ $("redmsg").className="msg err"; $("redmsg").textContent=e.message }
+  }, 20);
+}
+function syncRedUI(){
+  const mode=document.querySelector('input[name=rmode]:checked').value, g=mode.startsWith("g");
+  $("safetyctl").hidden = mode!=="blandat"; $("targetctl").hidden=g; $("garnote").hidden=!g;
+  $("safetyv").textContent=fmt(+$("safety").value,1); $("targetv").textContent=TARGETS[+$("target").value];
+}
+document.querySelectorAll('input[name=rmode]').forEach(el=>el.addEventListener("change", syncRedUI));
+["safety","target"].forEach(id=>$(id).addEventListener("input", syncRedUI));
+$("dored").addEventListener("click", runReduce);
+$("domsys").addEventListener("click", ()=>{
+  if(!lastPicks) return;
+  const n=rowsOf(lastPicks);
+  clearReduced(); $("r_rows").textContent=fmt(n); $("r_13").textContent=pct(hitP(ms,lastPicks),2);
+  showExport("Stryktipset\nM"+n+","+lastPicks.map(p=>S.filter(s=>p.has(s)).join("")).join(",")+"\n", 1, "Hela grundsystemet som ett M-system på "+fmt(n)+" rader ("+fmt(n)+" kr).");
+});
+$("r_copy").addEventListener("click", async ()=>{
+  if(!exportText){ $("r_msg").textContent="Reducera först."; return }
+  try{ await navigator.clipboard.writeText(exportText); $("r_msg").textContent="Kopierat. Spara som .txt och ladda upp." }
+  catch(e){ $("r_msg").textContent="Kopiering stöds inte här. Markera texten och kopiera manuellt." }
+});
+(async()=>{ try{ const dl = window.claude && await window.claude.use("downloads"); if(!dl) return;
+  $("r_dl").hidden=false;
+  $("r_dl").addEventListener("click", async ()=>{
+    if(!exportText){ $("r_msg").textContent="Reducera först."; return }
+    try{ await dl.save({filename:"stryktipset.txt", data:exportText.replace(/\n/g,"\r\n")}); $("r_msg").textContent="Filen är sparad." }
+    catch(e){ $("r_msg").textContent="Nedladdningen avbröts. Använd Kopiera i stället." }
+  }) }catch(e){} })();
+syncRedUI();
 }
 </script>
 </body>
