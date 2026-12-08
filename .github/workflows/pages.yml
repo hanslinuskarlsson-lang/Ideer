@@ -12,10 +12,10 @@ on:
     branches: [main]
     paths: ['cft-coach/**', 'stryktips-ai/web/**', 'stryktips-ai/docs/backtest_resultat.json', '.github/workflows/pages.yml']
   schedule:
-    # Var 30:e minut tisdag–lördag (UTC). Stryktipset stänger lördag 15:59 svensk tid.
-    - cron: '7,37 * * * 2-6'
+    # Var 30:e minut tisdag–lördag (UTC), minut 12 och 42. Stryktipset stänger lördag 15:59 svensk tid.
+    - cron: '12,42 * * * 2-6'
     # En gång om dagen söndag och måndag, så att sidan visar att ingen omgång är öppen.
-    - cron: '17 7 * * 0,1'
+    - cron: '22 7 * * 0,1'
   workflow_dispatch:
 
 permissions:
