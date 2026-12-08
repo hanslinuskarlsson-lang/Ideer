@@ -81,6 +81,9 @@ def main(out: str) -> None:
     path = Path(out)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    for d in payload["draws"]:  # vilka bolag oddsen kom från, syns i jobbets logg
+        src = [((e.get("marketOdds") or {}).get("source") or "startodds") for e in d["drawEvents"]]
+        print(f"Omgång {d.get('drawNumber')}: " + ", ".join(f"{s} {src.count(s)}" for s in sorted(set(src))))
     odds = [d.get("oddsApi") for d in payload["draws"] if d.get("oddsApi")]
     print(f"{len(payload['draws'])} öppna omgångar, fel: {payload['error']}, odds: {odds}")
 
