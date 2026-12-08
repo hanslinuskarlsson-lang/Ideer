@@ -51,7 +51,11 @@ def previous(url: str) -> dict:
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "stryktips-ai (GitHub Pages)", "Cache-Control": "no-cache"})
         with urllib.request.urlopen(req, timeout=20) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+            data = json.loads(resp.read().decode("utf-8"))
+        print("Förra filen: " + ", ".join(
+            f"omgång {d.get('drawNumber')} med odds för {sum(1 for e in d.get('drawEvents') or [] if e.get('marketOdds'))} matcher"
+            for d in data.get("draws") or []) + f" (hämtad {data.get('fetched_at')})")
+        return data
     except Exception as e:  # noqa: BLE001
         print(f"Kunde inte läsa förra filen: {type(e).__name__}")
         return {}
