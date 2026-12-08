@@ -17,6 +17,12 @@ on:
     # En gång om dagen söndag och måndag, så att sidan visar att ingen omgång är öppen.
     - cron: '22 7 * * 0,1'
   workflow_dispatch:
+    inputs:
+      odds:
+        description: 'Hämta odds: alltid, eller auto (bara nära spelstopp, sparar krediter)'
+        type: choice
+        options: [alltid, auto]
+        default: alltid
 
 permissions:
   contents: read
@@ -47,8 +53,9 @@ jobs:
           # Nyckel till the-odds-api.com, läggs under Settings → Secrets and variables → Actions.
           # Saknas den används Svenska Spels startodds.
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-          # Körning för hand hämtar alltid odds, schemat bara nära spelstopp (sparar krediter)
-          FORCE_ODDS: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          # Körning för hand hämtar alltid odds, schemat bara nära spelstopp (sparar krediter).
+          # Externa väckarklockan (cron-job.org) skickar odds=auto och följer samma regler som schemat
+          FORCE_ODDS: ${{ github.event_name == 'workflow_dispatch' && inputs.odds != 'auto' && '1' || '0' }}
           # Förra publicerade filen: odds som hämtats tidigare följer med till nästa körning
           PREV_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/stryktips/data/omgang.json
       - uses: actions/upload-pages-artifact@v3
