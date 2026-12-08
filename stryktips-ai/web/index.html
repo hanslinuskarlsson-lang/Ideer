@@ -122,7 +122,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
   <p class="small" id="src"></p>
   <div class="tool">
    <section class="coupon" aria-label="Kupong">
-    <div class="chead"><span></span><span>Match · värdekvot, verklig/folket %</span><span>1</span><span>X</span><span>2</span></div>
+    <div class="chead"><span></span><span>Match · värdekvot, odds · folkets streck</span><span>1</span><span>X</span><span>2</span></div>
     <div id="rows"></div>
     <div class="legend">
      <span><i class="sw" style="background:color-mix(in srgb,var(--teal) 55%,var(--field))"></i>underspelat</span>
@@ -130,6 +130,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
      <span><i class="sw" style="border:2.5px solid var(--ink)"></i>i systemet</span>
      <span><i class="sw" style="box-shadow:inset 0 0 0 3px var(--teal);border:1px solid var(--line)"></i>låst</span>
     </div>
+    <p class="small" style="margin:6px 0 0">Odds visas som decimalodds utan bolagets marginal, så de är något högre än hos spelbolagen.</p>
    </section>
 
    <aside class="panel">
@@ -381,7 +382,7 @@ function render(){
   lastPicks = picks;
   $("rows").innerHTML = ms.map((m,mi) => `<div class="crow"><span class="nr">${m.nr}</span><span class="mt"><b>${esc(m.home)} – ${esc(m.away)}</b>${m.league?`<small>${esc(m.league)}</small>`:""}</span>${
     S.map((s,i) => { const v=val(m,i), L=(locks[mi]||{})[s];
-      return `<button type="button" class="box${picks[mi].has(s)?" on":""}${L?" lock-"+L:""}" style="background:${tint(v)}" data-m="${mi}" data-s="${s}" aria-pressed="${picks[mi].has(s)}" aria-label="Match ${m.nr} tecken ${s}, värdekvot ${fmt(v,2)}"><span class="v">${fmt(v,2)}</span><span class="pp">${fmt(100*m.pt[i])}/${fmt(100*m.pf[i])}</span></button>` }).join("")
+      return `<button type="button" class="box${picks[mi].has(s)?" on":""}${L?" lock-"+L:""}" style="background:${tint(v)}" data-m="${mi}" data-s="${s}" aria-pressed="${picks[mi].has(s)}" aria-label="Match ${m.nr} tecken ${s}, värdekvot ${fmt(v,2)}, odds ${fmt(1/m.pt[i],2)}, folkets streck ${fmt(100*m.pf[i])} procent"><span class="v">${fmt(v,2)}</span><span class="pp">${fmt(1/m.pt[i],2)} · ${fmt(100*m.pf[i])} %</span></button>` }).join("")
   }</div>`).join("");
   const n = rowsOf(picks), p = hitP(ms,picks), sv = sysVal(ms,picks);
   const likely = picks.map((p,i) => [...p].reduce((b,x)=> ms[i].pt[S.indexOf(x)] > ms[i].pt[S.indexOf(b)] ? x : b));
