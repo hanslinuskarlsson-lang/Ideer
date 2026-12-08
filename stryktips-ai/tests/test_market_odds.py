@@ -85,3 +85,19 @@ def test_odds_due_saves_credits(monkeypatch):
     assert not fetch_live.odds_due(d, at("2026-12-05T15:07:00+00:00"))  # efter spelstopp
     monkeypatch.setenv("FORCE_ODDS", "1")
     assert fetch_live.odds_due(d, at("2026-12-03T12:07:00+00:00"))
+
+
+def test_carry_over_keeps_previous_odds():
+    mo = {"one": 2, "x": 3, "two": 4, "source": "Pinnacle"}
+    prev = {"draws": [{"drawNumber": 1, "oddsApi": {"matched": 2, "fetched_at": "t0"},
+                       "drawEvents": [{"eventNumber": 1, "marketOdds": mo}, {"eventNumber": 2, "marketOdds": mo}]}]}
+    new_odds = {"one": 2.2, "x": 3, "two": 3.6, "source": "Pinnacle"}
+    d = {"drawNumber": 1, "drawEvents": [{"eventNumber": 1, "marketOdds": new_odds}, {"eventNumber": 2}, {"eventNumber": 3}]}
+    fetch_live.carry_over(d, prev)
+    assert d["drawEvents"][0]["marketOdds"] is new_odds        # nya odds vinner
+    assert d["drawEvents"][1]["marketOdds"] == mo              # förra körningens följer med
+    assert "marketOdds" not in d["drawEvents"][2]
+    assert d["oddsApi"]["fetched_at"] == "t0"
+    other = {"drawNumber": 2, "drawEvents": [{"eventNumber": 1}]}
+    fetch_live.carry_over(other, prev)                         # ny omgång: inget följer med
+    assert "marketOdds" not in other["drawEvents"][0]

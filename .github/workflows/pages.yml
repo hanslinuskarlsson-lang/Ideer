@@ -49,6 +49,8 @@ jobs:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           # Körning för hand hämtar alltid odds, schemat bara nära spelstopp (sparar krediter)
           FORCE_ODDS: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          # Förra publicerade filen: odds som hämtats tidigare följer med till nästa körning
+          PREV_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/stryktips/data/omgang.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

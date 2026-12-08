@@ -44,6 +44,34 @@ def slim_event(e: dict) -> dict:
     }
 
 
+def previous(url: str) -> dict:
+    """Den senast publicerade filen, så att odds från en tidigare körning följer med."""
+    if not url:
+        return {}
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "stryktips-ai (GitHub Pages)", "Cache-Control": "no-cache"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception as e:  # noqa: BLE001
+        print(f"Kunde inte läsa förra filen: {type(e).__name__}")
+        return {}
+
+
+def carry_over(draw: dict, prev: dict) -> None:
+    """Ta med förra körningens odds för matcher som inte fick nya i den här körningen."""
+    old = next((p for p in prev.get("draws") or [] if p.get("drawNumber") == draw.get("drawNumber")), None)
+    if not old:
+        return
+    old_odds = {e.get("eventNumber"): e.get("marketOdds") for e in old.get("drawEvents") or [] if e.get("marketOdds")}
+    kept = 0
+    for e in draw.get("drawEvents") or []:
+        if not e.get("marketOdds") and old_odds.get(e.get("eventNumber")):
+            e["marketOdds"] = old_odds[e.get("eventNumber")]
+            kept += 1
+    if kept and not (draw.get("oddsApi") or {}).get("matched"):
+        draw["oddsApi"] = old.get("oddsApi") or {}
+
+
 def odds_due(draw: dict, now: dt.datetime) -> bool:
     """Spara krediter: hämta odds var gång under de sista 9 timmarna före spelstopp,
     annars bara vid första körningen på morgonen (06 UTC), eller när jobbet startas för hand."""
@@ -71,6 +99,7 @@ def main(out: str) -> None:
         payload["error"] = f"{type(e).__name__}: {e}"
     key = os.environ.get("ODDS_API_KEY", "").strip()
     now = dt.datetime.now(dt.timezone.utc)
+    prev = previous(os.environ.get("PREV_URL", ""))
     for d in payload["draws"]:
         if key and odds_due(d, now):
             try:
@@ -78,6 +107,7 @@ def main(out: str) -> None:
             except Exception as e:  # noqa: BLE001
                 d["oddsApi"] = {"errors": [f"{type(e).__name__}"]}
             d["oddsApi"]["fetched_at"] = now.isoformat(timespec="seconds")
+        carry_over(d, prev)
     path = Path(out)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
