@@ -148,8 +148,9 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
      <div class="msg" id="copymsg"></div>
     </div>
     <div class="card">
-     <div class="ctl"><div class="top"><label for="budget">Antal rader (1 kr per rad)</label><output id="budgetv"></output></div>
-      <input type="range" id="budget" min="0" max="14" step="1" value="7"></div>
+     <div class="ctl"><div class="top"><label for="budget">Högst antal rader (1 kr per rad)</label><output id="budgetv"></output></div>
+      <input type="range" id="budget" min="0" max="14" step="1" value="7">
+      <div class="hint" id="budgethint"></div></div>
      <div class="ctl"><div class="top"><label for="vw">Värdevikt</label><output id="vwv"></output></div>
       <input type="range" id="vw" min="0" max="3" step="0.25" value="1">
       <div class="hint">0 = träffa så ofta som möjligt, 3 = jaga skrällar folket missat</div></div>
@@ -395,6 +396,8 @@ function render(){
   for (const r of acc) ev += r.p * pot13/(turn*r.f+1);
   $("p13").textContent = p >= 0.001 ? pct(p,2) : "1 på " + fmt(Math.round(1/p));
   $("nrows").textContent = fmt(n);
+  $("budgethint").textContent = n === budget ? `Systemet blir ${fmt(n)} rader, ${fmt(n)} kr.`
+    : `Systemet blir ${fmt(n)} rader, ${fmt(n)} kr. Fler garderingar skulle gå över ${fmt(budget)} rader${minV > 0 ? " eller ha för låg värdekvot" : ""}. Antalet rader är alltid 2:or och 3:or multiplicerade (till exempel 2 × 3 × 3 = 18).`;
   $("sval").textContent = fmt(sv,2);
   $("sval").className = sv >= 1 ? "pos" : "neg";
   $("pay").textContent = fmt(Math.round(payLikely/1000)*1000) + " kr";
