@@ -1,8 +1,9 @@
-name: Deploy GitHub Pages (CFT coach + Stryktipsanalys)
+name: Deploy GitHub Pages (CFT coach + Stryktipsanalys + Målarboken)
 
 # Webbplatsen:
 #   /            CFT coach (cft-coach/)
 #   /stryktips/  Stryktipsanalys (stryktips-ai/web/) med senaste omgången från Svenska Spel
+#   /malarbok/   Målarboken (malarbok/)
 #
 # Schemat hämtar öppen Stryktipsomgång och publicerar om sidan, så att streck och odds
 # hålls aktuella. Schemalagda körningar sker bara på repots standardgren (main).
@@ -10,7 +11,7 @@ name: Deploy GitHub Pages (CFT coach + Stryktipsanalys)
 on:
   push:
     branches: [main]
-    paths: ['cft-coach/**', 'stryktips-ai/web/**', 'stryktips-ai/docs/backtest_resultat.json', '.github/workflows/pages.yml']
+    paths: ['cft-coach/**', 'malarbok/**', 'stryktips-ai/web/**', 'stryktips-ai/docs/backtest_resultat.json', '.github/workflows/pages.yml']
   schedule:
     # Var 30:e minut tisdag–lördag (UTC), minut 12 och 42. Stryktipset stänger lördag 15:59 svensk tid.
     - cron: '12,42 * * * 2-6'
@@ -47,6 +48,7 @@ jobs:
         run: |
           mkdir -p _site/stryktips/data
           cp -r cft-coach/. _site/
+          mkdir -p _site/malarbok && cp -r malarbok/. _site/malarbok/
           python3 stryktips-ai/web/build.py
           cp stryktips-ai/web/dist/index.html _site/stryktips/index.html
           python3 stryktips-ai/web/fetch_live.py _site/stryktips/data/omgang.json
