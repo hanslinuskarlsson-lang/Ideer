@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Målarboken – exempel</title>
+<meta name="claude:search" content="Ett exempel på en personlig målarbok för barn: omslag och fyra sidor i enkel svartvit linjestil med två påhittade personer, Ella och farfar, vid havet. Tryck på en yta för att färglägga den med kritfärger. Visar också vad beställaren skrev och hur boken blir till, från foto till utskrift.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: glad, enkel, för föräldrar som ska skriva ut åt barn.
+   IDEA: en uppslagen målarbok på en strandhandduk, med en kritlåda bredvid.
+   PICTURE: själva boksidorna, stora, går att färglägga med ett tryck.
+   COLOUR and TYPE: havsblå yta, solgul och korall som accent; Baloo 2 + Nunito.
+   LAYOUT: rubrik, bok-karusell med kritor under, sedan beställningen och stegen. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fffdf8,#10192b);--ink:light-dark(#1d2433,#eef2f8);--muted:light-dark(#5b6475,#a9b4c6);
+  --sea:light-dark(#1f4e9c,#173b78);--sea-ink:#ffffff;--sun:#ffc93c;--coral:#ff6b4a;
+  --card:light-dark(#ffffff,#18243b);--line:light-dark(#e6e1d6,#2a3954)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;margin-bottom:16px}
+h3{font-size:20px;font-weight:600}
+.top{background:var(--sea);color:var(--sea-ink);padding-bottom:clamp(20px,3vw,40px)}
+.brand{font:800 18px "Baloo 2",sans-serif;color:var(--sun);margin:0 0 6px}
+.lead{font-size:17px;max-width:62ch;margin:10px 0 0;opacity:.92}
+.note{font-size:14px;opacity:.85;margin:8px 0 0}
+
+/* bok-karusell */
+.book{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:22px 4px 14px;scrollbar-width:thin}
+.sheet{flex:0 0 min(440px,82vw);scroll-snap-align:center;background:#fff;color:#111;border-radius:6px;
+  box-shadow:0 10px 30px rgba(0,0,0,.28);padding:18px 18px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+.sheet svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.cover-title{font:800 clamp(26px,4vw,36px)/1.05 "Baloo 2",sans-serif;color:#fff;-webkit-text-stroke:1.6px #111;paint-order:stroke fill;text-align:center;margin:4px 0 0}
+.caption{font:600 18px/1.3 "Baloo 2",sans-serif;text-align:center;margin:0;min-height:2.6em}
+.owner{display:flex;gap:8px;width:85%;font:600 15px "Baloo 2",sans-serif;margin:0}
+.owner span{flex:1;border-bottom:2px solid #111}
+.pno{position:absolute;right:14px;bottom:10px;font-size:13px;color:#666}
+.r{fill:#fff;stroke:#111;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;cursor:pointer;transition:fill .15s}
+.ln{fill:none;stroke:#111;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ink{fill:#111;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.r{transition:none}}
+
+.bar{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;margin-top:6px}
+.nav{display:flex;gap:8px;align-items:center}
+.count{font-weight:700;min-width:7ch;text-align:center}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{background:rgba(255,255,255,.14);color:#fff;padding:0 18px;font-weight:700}
+.btn:hover{background:rgba(255,255,255,.24)}
+.crayons{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.crayon{width:44px;height:44px;border-radius:12px;position:relative;padding:0;border:3px solid transparent;
+  background:var(--c);box-shadow:inset 0 -8px 0 rgba(0,0,0,.18)}
+.crayon[aria-pressed=true]{border-color:#fff;transform:translateY(-4px);box-shadow:inset 0 -8px 0 rgba(0,0,0,.18),0 0 0 3px var(--sun)}
+.crayon.eraser{background:#fff;color:#1f4e9c;font-weight:800;font-size:13px}
+.tools{display:flex;gap:8px}
+
+/* beställningen */
+.order{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,56px);align-items:start}
+.people{display:grid;gap:12px}
+.person{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.person svg{width:76px;height:76px;flex:none;border-radius:12px;background:#dff0fb}
+.person p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.desc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:0;font-size:17px}
+.desc::before{content:"Beskrivning";display:block;font:600 14px Nunito,sans-serif;color:var(--muted);margin-bottom:4px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:light-dark(#fff3d6,#3a3218);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.small{font-size:14px;color:var(--muted)}
+
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.steps li{border-top:4px solid var(--coral);padding-top:12px}
+.steps p{margin:6px 0 0;color:var(--muted)}
+.try{background:light-dark(#fff3d6,#2a2412)}
+.try p{max-width:68ch}
+a{color:light-dark(#1f4e9c,#8fb8ff);font-weight:700}
+@media(max-width:700px){.order{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bar{flex-direction:column;align-items:stretch}.nav{justify-content:space-between}.crayon{width:40px;height:44px}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <p class="brand">Målarboken</p>
+    <h1>Ella och farfar vid havet</h1>
+    <p class="lead">Så här kan en färdig bok se ut: ett omslag och fyra sidor i enkel barnstil. Välj en krita och tryck på en yta för att färglägga.</p>
+    <p class="note">Exempel: Ella och farfar är påhittade, och sidorna är handritade för att visa stilen. I appen ritas sidorna av Gemini utifrån riktiga foton.</p>
+
+    <div class="book" id="book" tabindex="0" aria-label="Målarbokens sidor"></div>
+
+    <div class="bar">
+      <div class="nav">
+        <button class="btn" id="prev" aria-label="Föregående sida">‹ Förra</button>
+        <span class="count" id="count" aria-live="polite">Omslag</span>
+        <button class="btn" id="next" aria-label="Nästa sida">Nästa ›</button>
+      </div>
+      <div class="crayons" id="crayons" role="group" aria-label="Kritor"></div>
+      <div class="tools">
+        <button class="btn" id="undo">Ångra</button>
+        <button class="btn" id="clear">Sudda sidan</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap order">
+    <div>
+      <h2>Det här skickades in</h2>
+      <div class="people" id="people"></div>
+      <p class="small">I appen laddar man upp 1–3 riktiga foton per person. Här står teckningar i fotonas ställe.</p>
+    </div>
+    <div>
+      <h2>&nbsp;</h2>
+      <p class="desc">Ella och farfar åker till havet. De bygger ett sandslott, ror ut med farfars gamla båt och hittar en skattkista. Ella älskar krabbor. Sist äter de glass.</p>
+      <div class="meta"><span class="chip">4 sidor + omslag</span><span class="chip">Rena svarta linjer</span><span class="chip">A4, stående</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Från foto till utskrift</h2>
+    <ol class="steps">
+      <li><h3>Berättelsen planeras</h3><p>En textmodell läser beskrivningen, tittar på fotona och skriver en scen och en kort bildtext per sida, plus en titel.</p></li>
+      <li><h3>Omslaget ritas först</h3><p>Personerna ritas som tecknade figurer som går att känna igen: frisyr, glasögon, keps och kläder.</p></li>
+      <li><h3>Sidorna följer omslaget</h3><p>Varje sida får både fotona och omslaget som förlaga, så att Ella och farfar ser likadana ut hela boken.</p></li>
+      <li><h3>Rent och utskriftsklart</h3><p>Grått och färgstick tas bort så att linjerna blir svarta och papperet vitt. En bild per A4, bildtext under.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band try">
+  <div class="wrap">
+    <h2>Prova med egna foton</h2>
+    <p>Appen körs i webbläsaren med en egen Gemini-nyckel från Google AI Studio. Foton skickas direkt till Google och sparas inte någon annanstans. Den finns i repot under <code>malarbok/</code> och publiceras på <a href="https://hanslinuskarlsson-lang.github.io/Ideer/malarbok/">hanslinuskarlsson-lang.github.io/Ideer/malarbok/</a> när ändringen ligger på main.</p>
+  </div>
+</section>
+
+<script>
+{
+/* ---------- ritverktyg ---------- */
+const f = (n) => +n.toFixed(1);
+const P = (d) => `<path class="r" d="${d}"/>`;
+const C = (cx, cy, r) => `<circle class="r" cx="${cx}" cy="${cy}" r="${r}"/>`;
+const E = (cx, cy, rx, ry) => `<ellipse class="r" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`;
+const R = (x, y, w, h, rx = 0) => `<rect class="r" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+const L = (d) => `<path class="ln" d="${d}"/>`;
+const dot = (x, y, r = 5) => `<circle class="ink" cx="${x}" cy="${y}" r="${r}"/>`;
+const at = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
+const mirror = (inner) => `<g transform="scale(-1 1)">${inner}</g>`;
+
+function cloud(cx, cy, rx, ry, n, k = 1.25) {
+  let d = '';
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * 2 * Math.PI, x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a);
+    if (i === 0) { d += `M${f(x)},${f(y)}`; continue; }
+    const m = ((i - 0.5) / n) * 2 * Math.PI;
+    d += ` Q${f(cx + rx * k * Math.cos(m))},${f(cy + ry * k * Math.sin(m))} ${f(x)},${f(y)}`;
+  }
+  return d + 'Z';
+}
+function star(cx, cy, R1, r1) {
+  let d = '';
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r1 : R1;
+    d += `${i ? 'L' : 'M'}${f(cx + rr * Math.cos(a))},${f(cy + rr * Math.sin(a))} `;
+  }
+  return d + 'Z';
+}
+function tower(x, y, w, h) {
+  const s = w / 5; let d = `M${x},${y + h} L${x},${y}`;
+  for (let i = 0; i < 5; i++) d += i % 2 ? ` l${f(s)},0` : ` l0,-16 l${f(s)},0 l0,16`;
+  return d + ` L${x + w},${y + h}Z`;
+}
+const wavy = (y, bottom, amp = 16) => `M-50,${y} ${Array(13).fill(`q25,-${amp} 50,0`).join(' ')} L610,${y} L610,${bottom + 10} L-50,${bottom + 10}Z`;
+const sand = (y) => `M-10,${y} Q145,${y - 14} 300,${y} T610,${y} L610,810 L-10,810Z`;
+function sun(cx, cy, r) {
+  let rays = '';
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * 2 * Math.PI;
+    rays += `M${f(cx + (r + 12) * Math.cos(a))},${f(cy + (r + 12) * Math.sin(a))} L${f(cx + (r + 34) * Math.cos(a))},${f(cy + (r + 34) * Math.sin(a))} `;
+  }
+  return L(rays) + C(cx, cy, r);
+}
+const skyCloud = (x, y, s = 1) => P(cloud(x, y, 60 * s, 26 * s, 7, 1.35));
+const gull = (x, y) => L(`M${x - 22},${y} q11,-14 22,0 q11,-14 22,0`);
+function fish(x, y, s = 1, flip = false) {
+  const body = E(0, 0, 34, 18) + P('M30,0 L56,-18 L56,18Z') + dot(-18, -4, 4) + L('M-4,-10 q8,10 0,20');
+  return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">${body}</g>`;
+}
+
+/* ---------- figurerna ---------- */
+// Fötterna i (0,0). arms: [vänster, höger] sett från betraktaren: 'down' | 'up' | 'hold'
+function ellaArm(p) {
+  if (p === 'up') return P('M-30,-170 Q-62,-200 -72,-245 L-58,-250 Q-50,-210 -22,-185 Z') + C(-66, -258, 12);
+  if (p === 'hold') return P('M-30,-170 Q-52,-150 -50,-128 L-36,-126 Q-36,-148 -22,-162 Z') + C(-44, -122, 11);
+  return P('M-33,-172 Q-60,-140 -62,-105 L-48,-102 Q-46,-135 -25,-160 Z') + C(-56, -97, 11);
+}
+function ella(arms = ['down', 'down']) {
+  return [
+    P(cloud(-74, -238, 19, 19, 6)), P(cloud(74, -238, 19, 19, 6)),
+    P(cloud(0, -250, 62, 58, 11, 1.22)),
+    E(-22, -7, 20, 10), E(22, -7, 20, 10),
+    R(-30, -72, 18, 62, 6), R(12, -72, 18, 62, 6),
+    P('M-35,-182 L35,-182 L64,-62 Q0,-48 -64,-62 Z'),
+    P('M-35,-182 Q0,-168 35,-182 L30,-160 Q0,-150 -30,-160Z'),
+    ellaArm(arms[0]), mirror(ellaArm(arms[1])),
+    C(0, -235, 50),
+    P('M-48,-246 Q-34,-288 0,-280 Q34,-292 48,-246 Q24,-262 0,-256 Q-26,-266 -48,-246Z'),
+    C(-30, -216, 8), C(30, -216, 8),
+    dot(-17, -232), dot(17, -232), L('M-14,-212 Q0,-200 14,-212'),
+    P('M-90,-262 L-74,-250 L-90,-238 Z'), P('M90,-262 L74,-250 L90,-238 Z'),
+  ].join('');
+}
+function farfarArm(p) {
+  if (p === 'up') return P('M-44,-252 Q-80,-290 -86,-335 L-70,-340 Q-62,-300 -34,-262Z') + C(-79, -348, 13);
+  if (p === 'hold') return P('M-44,-252 Q-68,-230 -64,-205 L-50,-202 Q-50,-226 -34,-240Z') + C(-57, -197, 12);
+  return P('M-45,-255 Q-72,-220 -72,-160 L-56,-158 Q-56,-210 -36,-240Z') + C(-64, -150, 12);
+}
+function farfar(arms = ['down', 'down']) {
+  return [
+    E(-24, -9, 24, 11), E(24, -9, 24, 11),
+    P('M-40,-150 L40,-150 L38,-18 L6,-18 L0,-108 L-6,-18 L-38,-18Z'),
+    P('M-48,-262 Q0,-276 48,-262 L52,-142 Q0,-132 -52,-142Z'),
+    R(14, -232, 22, 20, 3), L('M0,-262 L0,-150'),
+    farfarArm(arms[0]), mirror(farfarArm(arms[1])),
+    C(-46, -318, 10), C(46, -318, 10),
+    C(0, -318, 46),
+    P('M-42,-310 Q-46,-258 0,-248 Q46,-258 42,-310 Q22,-290 0,-294 Q-22,-290 -42,-310Z'),
+    P('M-22,-299 Q-10,-311 0,-302 Q10,-311 22,-299 Q10,-292 0,-297 Q-10,-292 -22,-299Z'),
+    C(0, -312, 8),
+    C(-19, -327, 13), C(19, -327, 13), L('M-6,-328 Q0,-333 6,-328'),
+    dot(-19, -327, 4), dot(19, -327, 4),
+    P('M-46,-340 Q-44,-386 0,-388 Q44,-386 46,-340Z'),
+    E(0, -340, 54, 9), C(0, -388, 6),
+  ].join('');
+}
+const iceCream = (x, y) => P(`M${x - 13},${y - 6} L${x + 13},${y - 6} L${x},${y + 34}Z`) + L(`M${x - 7},${y + 4} l12,10 M${x + 7},${y + 4} l-12,10`) + P(cloud(x, y - 22, 17, 16, 6, 1.2));
+
+/* ---------- sidorna ---------- */
+const pages = [
+  { kind: 'cover', title: 'Ella och farfar vid havet', svg: () =>
+    sun(495, 120, 46) + skyCloud(150, 140) + skyCloud(330, 80, .7) + gull(290, 190) + gull(340, 215) +
+    P(wavy(400, 520)) + P(sand(520)) +
+    P(star(90, 640, 30, 13)) + P('M520,610 q-28,-46 0,-70 q28,24 0,70Z') + L('M520,600 l0,-50 M510,596 l-8,-40 M530,596 l8,-40') +
+    at(215, 760, 1, ella(['down', 'up'])) + at(390, 760, 1, farfar(['up', 'down'])) },
+  { caption: 'Ella och farfar bygger ett stort sandslott.', svg: () =>
+    sun(90, 100, 40) + skyCloud(420, 110) + gull(250, 160) +
+    P(wavy(380, 470, 12)) + P(sand(470)) +
+    P(tower(360, 530, 54, 190)) + P(tower(500, 530, 54, 190)) + P(tower(414, 580, 86, 140)) +
+    P('M437,720 L437,680 Q457,650 477,680 L477,720Z') + R(377, 590, 20, 24, 3) + R(517, 590, 20, 24, 3) +
+    L('M387,514 L387,452') + P('M389,452 L428,466 L389,480Z') +
+    at(140, 760, .95, ella(['down', 'hold'])) + L('M180,640 L232,700') + P('M226,694 L250,720 Q258,746 236,742 L214,716Z') +
+    at(290, 765, .88, farfar(['hold', 'down'])) + P('M224,600 L268,600 L262,652 L230,652Z') + L('M224,602 Q246,574 268,602') },
+  { caption: 'Farfar ror båten och Ella spanar efter fiskar.', svg: () =>
+    sun(500, 100, 40) + skyCloud(160, 120) + gull(330, 150) +
+    P(wavy(400, 800, 12)) +
+    at(220, 640, .9, ella(['up', 'down'])) + at(380, 640, .9, farfar(['down', 'hold'])) +
+    L('M330,462 L250,720') + E(246, 730, 14, 34) +
+    P('M80,560 L520,560 Q488,656 404,668 L196,668 Q112,656 80,560Z') + L('M96,590 L504,590') +
+    P(wavy(660, 800, 14)) +
+    fish(470, 730, .9) + fish(130, 745, .8, true) + L('M300,740 q8,-10 16,0 M520,640 q8,-10 16,0') },
+  { caption: 'Under en sten hittar de en skattkista – och en krabba!', svg: () =>
+    sun(500, 90, 36) + skyCloud(170, 100) +
+    P(wavy(260, 340, 10)) + P(sand(340)) +
+    at(110, 760, .9, ella(['up', 'up'])) + at(250, 765, .86, farfar(['down', 'up'])) +
+    P('M330,600 Q415,520 500,600Z') + R(330, 600, 170, 110, 8) + R(400, 590, 30, 44, 4) + C(415, 618, 7) +
+    L('M330,640 L400,640 M430,640 L500,640') +
+    C(318, 726, 14) + C(346, 736, 13) + C(374, 728, 12) +
+    L('M500,742 l-22,-18 M500,752 l-24,-4 M560,742 l22,-18 M560,752 l24,-4') +
+    C(486, 712, 14) + C(574, 712, 14) + E(530, 748, 40, 24) +
+    L('M518,728 l-4,-22 M542,728 l4,-22') + C(513, 700, 8) + C(547, 700, 8) + dot(513, 700, 3) + dot(547, 700, 3) + L('M520,756 q10,8 20,0') +
+    P(star(90, 420, 22, 10)) + P('M560,430 q-24,-38 0,-58 q24,20 0,58Z') },
+  { caption: 'Sist äter de varsin glass i solnedgången.', svg: () =>
+    L('M300,230 L300,180 M220,252 L196,212 M380,252 L404,212 M160,312 L120,290 M440,312 L480,290') + C(300, 380, 120) +
+    gull(140, 170) + gull(470, 140) + skyCloud(110, 260, .8) + skyCloud(500, 230, .7) +
+    P(wavy(380, 520, 12)) + P(sand(520)) +
+    at(210, 760, 1, ella(['down', 'hold'])) + iceCream(252, 638) +
+    at(390, 760, 1, farfar(['hold', 'down'])) + iceCream(333, 563) +
+    P(star(520, 700, 24, 11)) },
+];
+
+/* ---------- bok och färgläggning ---------- */
+const book = document.getElementById('book');
+const total = pages.length - 1;
+book.innerHTML = pages.map((p, i) => `
+  <article class="sheet" aria-label="${i ? 'Sida ' + i : 'Omslag'}">
+    ${p.kind === 'cover' ? `<h3 class="cover-title">${p.title}</h3>` : ''}
+    <svg viewBox="0 0 600 800" role="img" aria-label="${p.caption || 'Omslagsbild'}">${p.svg()}</svg>
+    ${p.kind === 'cover' ? '<p class="owner">Den här boken tillhör: <span></span></p>' : `<p class="caption">${p.caption}</p><span class="pno">${i}</span>`}
+  </article>`).join('');
+
+const crayons = [
+  ['Röd', '#e63946'], ['Orange', '#f4a261'], ['Gul', '#ffd23f'], ['Ljusgrön', '#8ac926'], ['Grön', '#2a9d8f'],
+  ['Ljusblå', '#7cc6f2'], ['Blå', '#3a6ea5'], ['Lila', '#9b5de5'], ['Rosa', '#f78fc6'], ['Brun', '#a0522d'],
+  ['Hud ljus', '#f6cfae'], ['Hud mörk', '#b9805a'], ['Grå', '#a3a3a3'],
+];
+let current = crayons[2][1];
+const tray = document.getElementById('crayons');
+tray.innerHTML = crayons.map(([n, c]) => `<button class="crayon" style="--c:${c}" data-c="${c}" aria-label="${n}" aria-pressed="${c === current}"></button>`).join('') +
+  '<button class="crayon eraser" data-c="#ffffff" aria-label="Suddgummi" aria-pressed="false">sudd</button>';
+tray.addEventListener('click', (e) => {
+  const b = e.target.closest('.crayon'); if (!b) return;
+  current = b.dataset.c;
+  tray.querySelectorAll('.crayon').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+});
+
+const regions = [...book.querySelectorAll('.r')];
+regions.forEach((el, i) => { el.dataset.i = i; });
+const KEY = 'malarbok-exempel-farger';
+const history = [];
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
+for (const [i, c] of Object.entries(saved)) if (regions[i] && /^#[0-9a-f]{6}$/i.test(c)) regions[i].style.fill = c;
+const persist = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(regions.map((el, i) => [i, el.dataset.c]).filter(([, c]) => c)))); } catch {}
+};
+regions.forEach((el, i) => { if (saved[i]) el.dataset.c = saved[i]; });
+function paint(el, c) {
+  if (c === '#ffffff') { el.style.fill = ''; delete el.dataset.c; } else { el.style.fill = c; el.dataset.c = c; }
+}
+book.addEventListener('click', (e) => {
+  const el = e.target.closest('.r'); if (!el) return;
+  history.push([[el, el.dataset.c || '#ffffff']]);
+  paint(el, current); persist();
+});
+document.getElementById('undo').addEventListener('click', () => {
+  const step = history.pop(); if (!step) return;
+  for (const [el, c] of step) paint(el, c);
+  persist();
+});
+document.getElementById('clear').addEventListener('click', () => {
+  const sheet = book.children[index()];
+  const step = [...sheet.querySelectorAll('.r')].filter((el) => el.dataset.c).map((el) => [el, el.dataset.c]);
+  if (!step.length) return;
+  history.push(step);
+  step.forEach(([el]) => paint(el, '#ffffff')); persist();
+});
+
+/* ---------- bläddring ---------- */
+const sheets = [...book.children];
+const count = document.getElementById('count');
+function index() {
+  if (book.scrollLeft < 8) return 0;
+  if (book.scrollLeft + book.clientWidth >= book.scrollWidth - 8) return total;
+  const mid = book.scrollLeft + book.clientWidth / 2;
+  let best = 0, dist = Infinity;
+  sheets.forEach((s, i) => { const d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - mid); if (d < dist) { dist = d; best = i; } });
+  return best;
+}
+const go = (i) => sheets[Math.max(0, Math.min(total, i))].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+const show = () => { const i = index(); count.textContent = i ? `Sida ${i} av ${total}` : 'Omslag'; };
+document.getElementById('prev').addEventListener('click', () => go(index() - 1));
+document.getElementById('next').addEventListener('click', () => go(index() + 1));
+book.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') { e.preventDefault(); go(index() + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); go(index() - 1); }
+});
+let t; book.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(show, 80); });
+show();
+
+/* ---------- "fotona" ---------- */
+const avatar = (inner, y, s) => `<svg viewBox="0 0 200 200" aria-hidden="true">${at(100, y, s, inner)}</svg>`;
+document.getElementById('people').innerHTML = [
+  ['Ella', '5 år, lockigt hår och två tofsar, älskar krabbor', avatar(ella(), 470, .78)],
+  ['Farfar', 'Glasögon, vitt skägg och alltid keps', avatar(farfar(), 470, .62)],
+].map(([n, note, img]) => `<div class="person">${img}<div><h3>${n}</h3><p>${note}</p></div></div>`).join('');
+document.querySelectorAll('.person svg .r').forEach((el) => { el.style.cursor = 'default'; el.style.pointerEvents = 'none'; });
+const [ea, fa] = document.querySelectorAll('.person svg');
+const colorAll = (svg, list) => { const rs = svg.querySelectorAll('.r'); list.forEach(([i, c]) => { if (rs[i]) rs[i].style.fill = c; }); };
+const skin = '#f6cfae';
+colorAll(ea, [[0, '#b8642a'], [1, '#b8642a'], [2, '#b8642a'], [5, skin], [6, skin], [7, '#f78fc6'], [8, '#f78fc6'], [9, skin], [10, skin], [11, skin], [12, skin], [13, skin], [14, '#b8642a'], [15, '#f4a3a3'], [16, '#f4a3a3'], [17, '#e63946'], [18, '#e63946']]);
+colorAll(fa, [[2, '#3a6ea5'], [3, '#8ac926'], [4, '#8ac926'], [5, '#8ac926'], [6, skin], [7, '#8ac926'], [8, skin], [9, skin], [10, skin], [11, skin], [12, '#eeeeee'], [13, '#eeeeee'], [14, '#f4a3a3'], [15, '#dff0fb'], [16, '#dff0fb'], [17, '#e63946'], [18, '#c0392b'], [19, '#e63946']]);
+}
+</script>
+</body>
+</html>
