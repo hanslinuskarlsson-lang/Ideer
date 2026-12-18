@@ -102,6 +102,8 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 .steps{margin:8px 0 0;padding-left:1.2em}
 .steps li{margin:4px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{padding:4px 10px;font-size:13px}
+.showmodes{margin:0 0 10px}.showmodes label{font-size:13px;padding:6px 10px}
+.box .pp .dif{font-weight:800;color:var(--ink)}
 .rowlist{font:13.5px/1.5 ui-monospace,Menlo,monospace;max-height:260px;overflow:auto;background:var(--field);border-radius:4px;padding:8px 10px;margin-top:10px;white-space:pre}
 @media(max-width:860px){.red{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.tool,.data,.bt{grid-template-columns:minmax(0,1fr)}}
@@ -122,7 +124,12 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
   <p class="small" id="src"></p>
   <div class="tool">
    <section class="coupon" aria-label="Kupong">
-    <div class="chead"><span></span><span>Match · värdekvot, odds · folkets streck</span><span>1</span><span>X</span><span>2</span></div>
+    <div class="modes showmodes" role="radiogroup" aria-label="Visa i rutorna">
+     <label><input type="radio" name="show" value="pct" checked> Odds % · folket %</label>
+     <label id="show-cmp"><input type="radio" name="show" value="cmp"> <span><span id="cmpname">Pinnacle</span> % · Svenska Spel %</span></label>
+     <label><input type="radio" name="show" value="dec"> Decimalodds · folket %</label>
+    </div>
+    <div class="chead"><span></span><span id="chead2">Match · värdekvot, odds % · folket %</span><span>1</span><span>X</span><span>2</span></div>
     <div id="rows"></div>
     <div class="legend">
      <span><i class="sw" style="background:color-mix(in srgb,var(--teal) 55%,var(--field))"></i>underspelat</span>
@@ -130,7 +137,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
      <span><i class="sw" style="border:2.5px solid var(--ink)"></i>i systemet</span>
      <span><i class="sw" style="box-shadow:inset 0 0 0 3px var(--teal);border:1px solid var(--line)"></i>låst</span>
     </div>
-    <p class="small" style="margin:6px 0 0">Odds visas som decimalodds utan bolagets marginal, så de är något högre än hos spelbolagen.</p>
+    <p class="small" style="margin:6px 0 0" id="oddsnote"></p>
    </section>
 
    <aside class="panel">
@@ -358,6 +365,7 @@ function parseSS(obj, method){
 
 // --- tillstånd och rendering ---
 let ms = [], locks = {}, label = EXAMPLE_LABEL, raw = EXAMPLE, lastPicks = null, exportText = "";
+var liveCSV = null, liveAlt = null, liveCmpName = "Pinnacle"; // Svenska Spels odds per match, för jämförelse
 function load(text, quiet, liveLabel){
   const method = $("method").value;
   try {
@@ -366,6 +374,7 @@ function load(text, quiet, liveLabel){
     else res = {ms: parseCSV(t, method), label: t === EXAMPLE.trim() ? EXAMPLE_LABEL : "Egen omgång från CSV."};
     if (res.ms.length !== 13) throw new Error("Hittade " + res.ms.length + " matcher, Stryktipset har 13");
     ms = res.ms; label = liveLabel || res.label; raw = text; locks = {};
+    if (liveAlt && text === liveCSV) ms.forEach(m => { const o = liveAlt[m.nr]; if (o && o.every(x => x > 1)) m.ptSS = fair(o, method) });
     if (!quiet){ $("loadmsg").className = "msg"; $("loadmsg").textContent = "Inläst: 13 matcher." }
     try { localStorage.setItem("stryk-input", text) } catch(e) {}
     render();
@@ -375,15 +384,33 @@ function tint(v){
   if (v >= 1) { const k = Math.min(1,(v-1)/0.6); return `color-mix(in srgb,var(--teal) ${Math.round(12+48*k)}%,var(--field))` }
   const k = Math.min(1,(1-v)/0.35); return `color-mix(in srgb,var(--claret) ${Math.round(6+40*k)}%,var(--field))`;
 }
+function showMode(){
+  const hasCmp = ms.length && ms.every(m => m.ptSS);
+  $("show-cmp").hidden = !hasCmp; $("cmpname").textContent = liveCmpName;
+  const v = document.querySelector('input[name=show]:checked').value;
+  return v === "cmp" && !hasCmp ? "pct" : v;
+}
+function boxText(m, i){
+  const mode = showMode(), p = m.pt[i];
+  if (mode === "dec") return `${fmt(1/p,2)} · ${fmt(100*m.pf[i])} %`;
+  if (mode === "cmp"){ const q = m.ptSS[i], d = Math.abs(p-q) >= 0.02;
+    return `<span class="${d?"dif":""}">${fmt(100*p)}</span> · <span class="${d?"dif":""}">${fmt(100*q)}</span> %` }
+  return `${fmt(100*p)} · ${fmt(100*m.pf[i])} %`;
+}
+const SHOW_TEXT = {
+  pct: ["Match · värdekvot, odds % · folket %", "Odds % = sannolikheten enligt oddsen, med bolagets marginal borträknad. Folket % = andelen streck."],
+  dec: ["Match · värdekvot, odds · folket %", "Odds visas som decimalodds utan bolagets marginal, så de är något högre än hos spelbolagen."],
+  cmp: ["", "Sannolikheten enligt de aktuella oddsen mot Svenska Spels egna odds, båda utan marginal. Fetstil = minst 2 procentenheters skillnad. Värdekvoten räknas på de aktuella oddsen."]};
 function render(){
   const budget = BUDGETS[+$("budget").value], w = +$("vw").value, minV = +$("minv").value, turn = +$("turn").value*1e6;
   $("budgetv").textContent = budget; $("vwv").textContent = fmt(w,2); $("minvv").textContent = fmt(minV,2); $("turnv").textContent = fmt(turn/1e6) + " mkr";
   $("src").textContent = label;
+  { const mode = showMode(); $("chead2").textContent = SHOW_TEXT[mode][0] || `Match · värdekvot, ${liveCmpName} % · Svenska Spel %`; $("oddsnote").textContent = SHOW_TEXT[mode][1]; }
   const picks = build(ms, budget, minV, w, locks);
   lastPicks = picks;
   $("rows").innerHTML = ms.map((m,mi) => `<div class="crow"><span class="nr">${m.nr}</span><span class="mt"><b>${esc(m.home)} – ${esc(m.away)}</b>${m.league?`<small>${esc(m.league)}</small>`:""}</span>${
     S.map((s,i) => { const v=val(m,i), L=(locks[mi]||{})[s];
-      return `<button type="button" class="box${picks[mi].has(s)?" on":""}${L?" lock-"+L:""}" style="background:${tint(v)}" data-m="${mi}" data-s="${s}" aria-pressed="${picks[mi].has(s)}" aria-label="Match ${m.nr} tecken ${s}, värdekvot ${fmt(v,2)}, odds ${fmt(1/m.pt[i],2)}, folkets streck ${fmt(100*m.pf[i])} procent"><span class="v">${fmt(v,2)}</span><span class="pp">${fmt(1/m.pt[i],2)} · ${fmt(100*m.pf[i])} %</span></button>` }).join("")
+      return `<button type="button" class="box${picks[mi].has(s)?" on":""}${L?" lock-"+L:""}" style="background:${tint(v)}" data-m="${mi}" data-s="${s}" aria-pressed="${picks[mi].has(s)}" aria-label="Match ${m.nr} tecken ${s}, värdekvot ${fmt(v,2)}, odds ${fmt(1/m.pt[i],2)}, folkets streck ${fmt(100*m.pf[i])} procent"><span class="v">${fmt(v,2)}</span><span class="pp">${boxText(m,i)}</span></button>` }).join("")
   }</div>`).join("");
   const n = rowsOf(picks), p = hitP(ms,picks), sv = sysVal(ms,picks);
   const likely = picks.map((p,i) => [...p].reduce((b,x)=> ms[i].pt[S.indexOf(x)] > ms[i].pt[S.indexOf(b)] ? x : b));
@@ -415,6 +442,8 @@ $("rows").addEventListener("click", e => {
   const again = document.querySelector(`.box[data-m="${mi}"][data-s="${s}"]`); if (again) again.focus();
 });
 ["budget","vw","minv","turn"].forEach(id => $(id).addEventListener("input", render));
+document.querySelectorAll('input[name=show]').forEach(el => el.addEventListener("change", () => { try { localStorage.setItem("stryk-show", el.value) } catch(e) {} render() }));
+try { const sv = localStorage.getItem("stryk-show"); const el = sv && document.querySelector(`input[name=show][value="${sv}"]`); if (el) el.checked = true } catch(e) {}
 $("method").addEventListener("change", () => load(raw, true));
 $("load").addEventListener("click", () => load($("input").value));
 $("reset").addEventListener("click", () => { $("input").value = EXAMPLE; load(EXAMPLE) });
@@ -462,6 +491,12 @@ async function loadLive(manual){
   const d = (data.draws || []).find(x => (x.drawEvents || []).length === 13);
   if (!d){ $("loadmsg").className = "msg"; $("loadmsg").textContent = `Ingen öppen Stryktipsomgång just nu (kollat ${when}). Visar ${manual ? "nuvarande data" : "exemplet"}.`; return }
   const csv = drawToCSV(d);
+  const evs = d.drawEvents || [];
+  if (evs.some(e => e.marketOdds)){
+    liveCSV = csv; liveAlt = {};
+    evs.forEach(e => { const o = e.odds || e.startOdds || {}; liveAlt[e.eventNumber] = [o.one, o.x, o.two].map(num) });
+    liveCmpName = evs.every(e => !e.marketOdds || e.marketOdds.source === "Pinnacle") ? "Pinnacle" : "Aktuella odds";
+  } else { liveCSV = null; liveAlt = null }
   const turnover = num(d.currentNetSale);
   if (turnover > 0) $("turn").value = Math.min(120, Math.max(10, Math.round(Math.max(turnover, 2e7)/5e6)*5));
   $("input").value = csv;
