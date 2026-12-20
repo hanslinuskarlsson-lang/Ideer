@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 
+from .backtest.pool import PRODUCT_SHARES, TYPICAL_TURNOVER
 from .io import load_round, load_svenskaspel
 from .odds import METHODS
 from .value import (
@@ -36,10 +37,12 @@ def _parse_weights(s: str | None) -> dict[str, float]:
 
 
 def main(argv: list[str] | None = None) -> None:
-    ap = argparse.ArgumentParser(description="Värdeanalys för Stryktipset")
+    ap = argparse.ArgumentParser(description="Värdeanalys för Stryktipset och Europatipset")
     ap.add_argument("csv", nargs="?", help="CSV med odds och streck för omgången")
     ap.add_argument("--svenskaspel", nargs="?", const=0, type=int, metavar="OMGÅNG",
                     help="Hämta omgången från Svenska Spel (öppen omgång, eller ange nummer)")
+    ap.add_argument("--produkt", choices=["stryktipset", "europatipset"], default="stryktipset",
+                    help="Spel: Stryktipset eller Europatipset (utdelning, filens första rad)")
     ap.add_argument("--metod", choices=METHODS, default="power", help="Metod för att ta bort marginal")
     ap.add_argument("--vikter", help="Vikt per bolag, t.ex. pinnacle=3,unibet=1")
     ap.add_argument("--rader", type=int, default=96, help="Max antal rader i systemet")
@@ -52,14 +55,15 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--sakerhet", type=float, default=0.5, help="Läge blandat: 0 = bara värde, 1 = bara täckning")
     ap.add_argument("--fil", help="Skriv fil för Svenska Spels Externa systemspel")
     args = ap.parse_args(argv)
+    share13 = PRODUCT_SHARES[args.produkt][13]
 
     if args.svenskaspel is not None:
         try:
-            matches, turnover = load_svenskaspel(args.svenskaspel or None, method=args.metod)
+            matches, turnover = load_svenskaspel(args.svenskaspel or None, method=args.metod, product=args.produkt)
         except ValueError as e:
             ap.exit(1, f"{e}\n")
         if not args.omsattning and turnover:
-            args.omsattning = max(turnover, 20_000_000)
+            args.omsattning = max(turnover, TYPICAL_TURNOVER[args.produkt] * 0.6)
     elif args.csv:
         matches = load_round(args.csv, method=args.metod, weights=_parse_weights(args.vikter))
     else:
@@ -93,12 +97,12 @@ def main(argv: list[str] | None = None) -> None:
     print(f"  Förväntad värdekvot för vinnande rad: {system_value(matches, system):.2f}  (>1 = bättre än snittet)")
 
     if args.omsattning > 0:
-        ret = system_expected_13_return(matches, system, args.omsattning)
+        ret = system_expected_13_return(matches, system, args.omsattning, share_13=share13)
         print(f"  Förväntad återbetalning från 13 rätt: {ret:,.0f} kr för {system.rows} kr insats"
               " (10-12 rätt ej inräknat)")
-        print(f"  Uppskattad 13-rättsutdelning, mest sannolika raden: {estimated_13_payout(matches, likely, args.omsattning):,.0f} kr")
+        print(f"  Uppskattad 13-rättsutdelning, mest sannolika raden: {estimated_13_payout(matches, likely, args.omsattning, share_13=share13):,.0f} kr")
         if popular != likely:
-            print(f"  Uppskattad 13-rättsutdelning, folkets favoritrad:  {estimated_13_payout(matches, popular, args.omsattning):,.0f} kr")
+            print(f"  Uppskattad 13-rättsutdelning, folkets favoritrad:  {estimated_13_payout(matches, popular, args.omsattning, share_13=share13):,.0f} kr")
 
     if args.reducera:
         from .reduce import export_single_rows, reduce_system
@@ -106,21 +110,22 @@ def main(argv: list[str] | None = None) -> None:
         mode = "garanti" if args.reducera.startswith("garanti") else args.reducera
         radius = 1 if args.reducera == "garanti12" else 2
         red = reduce_system(matches, system, max_rows=args.till, mode=mode, safety=args.sakerhet,
-                            radius=radius, turnover_sek=args.omsattning or 40_000_000)
+                            radius=radius, turnover_sek=args.omsattning or TYPICAL_TURNOVER[args.produkt],
+                            product=args.produkt)
         n = len(red.rows)
         print(f"\nReducerat: {n} av {red.base_rows} rader ({args.reducera})")
         print(f"  Förväntad återbetalning: {red.expected_return / n:.2f} kr per insatt krona (modell)")
         print(f"  Chans 13 rätt {red.p_best[13]:.2%}, minst 12 {red.p_best[12]:.1%}, minst 11 {red.p_best[11]:.1%}")
         if args.fil:
             with open(args.fil, "w", encoding="utf-8", newline="\r\n") as fh:
-                fh.write(export_single_rows(red.rows))
-            print(f"  Skrev {args.fil}: ladda upp på spela.svenskaspel.se/stryktipset/externa-systemspel")
+                fh.write(export_single_rows(red.rows, args.produkt))
+            print(f"  Skrev {args.fil}: ladda upp på spela.svenskaspel.se/{args.produkt}/externa-systemspel")
     elif args.fil:
         from .reduce import export_m_system
 
         with open(args.fil, "w", encoding="utf-8", newline="\r\n") as fh:
-            fh.write(export_m_system(system))
-        print(f"\nSkrev {args.fil} (M{system.rows}): ladda upp på spela.svenskaspel.se/stryktipset/externa-systemspel")
+            fh.write(export_m_system(system, args.produkt))
+        print(f"\nSkrev {args.fil} (M{system.rows}): ladda upp på spela.svenskaspel.se/{args.produkt}/externa-systemspel")
 
 
 if __name__ == "__main__":

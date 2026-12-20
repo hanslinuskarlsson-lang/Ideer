@@ -17,6 +17,14 @@ import numpy as np
 
 PAYOUT_RATIO = 0.65
 SHARES = {13: 0.40, 12: 0.15, 11: 0.12, 10: 0.25}
+# Andel av potten (65 % av omsättningen) per vinstgrupp. Europatipset kontrollerat mot
+# omgång 2560–2634: 13 rätt 39 %, 12 rätt 22 %, 11 rätt 12 %, 10 rätt 25 %.
+PRODUCT_SHARES = {
+    "stryktipset": SHARES,
+    "europatipset": {13: 0.39, 12: 0.22, 11: 0.12, 10: 0.25},
+}
+# Typisk slutomsättning, används när omsättningen hittills är låg
+TYPICAL_TURNOVER = {"stryktipset": 35_000_000, "europatipset": 8_000_000}
 
 
 @dataclass

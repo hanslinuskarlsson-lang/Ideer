@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stryktipsanalys</title>
-<meta name="claude:search" content="Ett analysverktyg för Stryktipset som jämför verklig sannolikhet från odds med folkets streckprocent, bygger ett system och reducerar det till en radbudget efter värde, täckning eller garanti. Kupongen färgas efter värdekvot, och de reducerade raderna kan laddas ned som textfil för Svenska Spels externa systemspel. Under verktyget visas en backtest på riktiga omgångar. Liknar en tipskupong med systemprogram.">
+<meta name="claude:search" content="Ett analysverktyg för Stryktipset och Europatipset som jämför verklig sannolikhet från odds med folkets streckprocent, bygger ett system och reducerar det till en radbudget efter värde, täckning eller garanti. Kupongen färgas efter värdekvot, och de reducerade raderna kan laddas ned som textfil för Svenska Spels externa systemspel. Under verktyget visas en backtest på riktiga omgångar. Liknar en tipskupong med systemprogram.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -102,6 +102,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 .steps{margin:8px 0 0;padding-left:1.2em}
 .steps li{margin:4px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{padding:4px 10px;font-size:13px}
+.prodsel{margin:4px 0 14px}.prodsel label{font-weight:600}
 .showmodes{margin:0 0 10px}.showmodes label{font-size:13px;padding:6px 10px}
 .box .pp .dif{font-weight:800;color:var(--ink)}
 .rowlist{font:13.5px/1.5 ui-monospace,Menlo,monospace;max-height:260px;overflow:auto;background:var(--field);border-radius:4px;padding:8px 10px;margin-top:10px;white-space:pre}
@@ -114,7 +115,11 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 <body>
 <header class="band" style="padding-bottom:0">
  <div class="wrap">
-  <h1>Stryktipsanalys: spela det folket glömmer</h1>
+  <h1><span id="h1name">Stryktipsanalys</span>: spela det folket glömmer</h1>
+  <div class="modes prodsel" role="radiogroup" aria-label="Spel">
+   <label><input type="radio" name="prod" value="stryktipset" checked> Stryktipset</label>
+   <label><input type="radio" name="prod" value="europatipset"> Europatipset</label>
+  </div>
   <p class="lede">Verklig sannolikhet från odds jämförs med folkets streck. Tecken med värdekvot över 1 är underspelade och ger mer betalt när de slår in. Klicka på en ruta för att låsa tecknet, klicka igen för att utesluta det.</p>
  </div>
 </header>
@@ -166,7 +171,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
      <div class="ctl"><label for="method">Ta bort bolagets marginal med</label>
       <select id="method"><option value="power">Power-metoden (rekommenderad)</option><option value="shin">Shins metod</option><option value="proportional">Proportionellt</option></select></div>
      <div class="ctl" style="margin-bottom:0"><div class="top"><label for="turn">Omsättning</label><output id="turnv"></output></div>
-      <input type="range" id="turn" min="10" max="120" step="5" value="35"></div>
+      <input type="range" id="turn" min="2" max="120" step="1" value="35"></div>
     </div>
    </aside>
   </div>
@@ -202,7 +207,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
     <div class="msg" id="r_msg"></div>
     <ol class="steps small">
      <li>Ladda ned filen, eller kopiera innehållet och spara det som en .txt-fil.</li>
-     <li>Logga in på spela.svenskaspel.se/stryktipset/externa-systemspel och tryck Ladda upp fil.</li>
+     <li>Logga in på spela.svenskaspel.se/<span class="produrl">stryktipset</span>/externa-systemspel och tryck Ladda upp fil.</li>
      <li>Granska raderna och betala. Spelet syns sedan under Mina spel, även i appen.</li>
     </ol>
    </div>
@@ -233,6 +238,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 <section class="band" id="backtest">
  <div class="wrap">
   <h2 id="bttitle">Backtest på riktiga omgångar</h2>
+  <p class="note" id="btprod" hidden>Backtesten gäller Stryktipset. Europatipset har samma upplägg men lägre omsättning och en annan fördelning av potten (13 rätt 39 %, 12 rätt 22 %), som sidan räknar med.</p>
   <p class="lede" id="btlede"></p>
   <div class="bt">
    <div>
@@ -257,6 +263,29 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 {
 const BACKTEST = /*BACKTEST*/{"real": {"draws_used": 257, "first_draw": 4700, "last_draw": 4982, "events_with_pinnacle": 1900, "events_total": 3341, "pool_model_check": {"10": {"median_actual_over_predicted": 1.0054921054888644, "draws": 257, "payout_median_actual_over_predicted": 1.0178524402569051, "zero_payout_agreement": 0.9922178988326849}, "11": {"median_actual_over_predicted": 0.9874636198514308, "draws": 257, "payout_median_actual_over_predicted": 1.0511494906571897, "zero_payout_agreement": 0.980544747081712}, "12": {"median_actual_over_predicted": 0.9862544427218801, "draws": 257, "payout_median_actual_over_predicted": 1.0139241201076648, "zero_payout_agreement": 1.0}, "13": {"median_actual_over_predicted": 0.9398822133361641, "draws": 242, "payout_median_actual_over_predicted": 1.1595237153689788, "zero_payout_agreement": 0.9494163424124513}}, "value_bins": [{"range": "0.00-0.80", "n": 441, "p_true": 0.3894174409101787, "p_folk": 0.5110884353741497, "actual": 0.3877551020408163}, {"range": "0.80-0.95", "n": 2697, "p_true": 0.44135607021730244, "p_folk": 0.5000593251761216, "actual": 0.44011865035224323}, {"range": "0.95-1.05", "n": 2218, "p_true": 0.3560407728410926, "p_folk": 0.3577141568981064, "actual": 0.3408476104598738}, {"range": "1.05-1.20", "n": 2222, "p_true": 0.2874352794946894, "p_folk": 0.2578577857785779, "actual": 0.29792979297929795}, {"range": "1.20-1.50", "n": 1791, "p_true": 0.24046454556585908, "p_folk": 0.18333333333333335, "actual": 0.25404801786711334}, {"range": ">1.50", "n": 654, "p_true": 0.1832996343659782, "p_folk": 0.1104434250764526, "actual": 0.16819571865443425}], "results": [{"strategy": "Säker (värdevikt 0)", "rounds": 257, "cost": 20532.0, "model_spread": {"roi_p10": 0.17594393199242925, "roi_median": 0.39730675929979664, "roi_p90": 0.8424927358467497, "share_below_realized": 0.09425}, "realized_return": 3572.0, "realized_roi": 0.17397233586596533, "expected_roi": 0.46248198681298675, "realized_roi_10_12": 0.17397233586596533, "expected_roi_10_12": 0.21284357334849707, "expected_roi_13": 0.24963841346448967, "rounds_with_10plus": 96, "rounds_with_11plus": 46, "rounds_with_12plus": 15, "rounds_with_13": 0, "best_win": 335.0}, {"strategy": "Balans (värdevikt 1)", "rounds": 257, "cost": 20319.0, "model_spread": {"roi_p10": 0.29706660510813654, "roi_median": 0.6622560473449568, "roi_p90": 2.5949276520744218, "share_below_realized": 0.1685}, "realized_return": 7239.0, "realized_roi": 0.35626753285102614, "expected_roi": 1.3812339911321891, "realized_roi_10_12": 0.35626753285102614, "expected_roi_10_12": 0.5754129599238453, "expected_roi_13": 0.8058210312083439, "rounds_with_10plus": 77, "rounds_with_11plus": 30, "rounds_with_12plus": 7, "rounds_with_13": 0, "best_win": 2915.0}, {"strategy": "Värde (värdevikt 2)", "rounds": 257, "cost": 20973.0, "model_spread": {"roi_p10": 0.2151477826780274, "roi_median": 0.5814143107152947, "roi_p90": 3.150625140365694, "share_below_realized": 0.27175}, "realized_return": 7348.0, "realized_roi": 0.350355218614409, "expected_roi": 2.0247593216534376, "realized_roi_10_12": 0.350355218614409, "expected_roi_10_12": 0.9484324147375058, "expected_roi_13": 1.076326906915932, "rounds_with_10plus": 49, "rounds_with_11plus": 18, "rounds_with_12plus": 2, "rounds_with_13": 0, "best_win": 2637.0}, {"strategy": "Hårt värde (värdevikt 3)", "rounds": 257, "cost": 21252.0, "model_spread": {"roi_p10": 0.09856278217536926, "roi_median": 0.33721460759707356, "roi_p90": 2.28720806189039, "share_below_realized": 0.45725}, "realized_return": 6353.0, "realized_roi": 0.2989365706757011, "expected_roi": 2.126859265614091, "realized_roi_10_12": 0.1380575945793337, "expected_roi_10_12": 1.0276136311862794, "expected_roi_13": 1.0992456344278119, "rounds_with_10plus": 17, "rounds_with_11plus": 7, "rounds_with_12plus": 1, "rounds_with_13": 1, "best_win": 3937.0}]}, "reduced": [{"strategy": "Fullt system, 96 rader", "cost": 20319.0, "realized_return": 7239.0, "realized_roi": 0.35626753285102614, "expected_roi": 1.2474820421427955, "rounds_with_12plus": 7, "rounds_with_13": 0, "best_win": 2915.0}, {"strategy": "Värde: 96 av ~1 300", "cost": 24672.0, "realized_return": 15700.0, "realized_roi": 0.6363488975356679, "expected_roi": 2.0637493372517848, "rounds_with_12plus": 6, "rounds_with_13": 1, "best_win": 4085.0}, {"strategy": "Blandat 0,5: 96 av ~1 300", "cost": 24672.0, "realized_return": 16590.0, "realized_roi": 0.6724221789883269, "expected_roi": 1.7632241777446038, "rounds_with_12plus": 6, "rounds_with_13": 1, "best_win": 3863.0}, {"strategy": "Blandat 0,8: 96 av ~1 300", "cost": 24672.0, "realized_return": 12256.0, "realized_roi": 0.496757457846952, "expected_roi": 1.4779392563340419, "rounds_with_12plus": 8, "rounds_with_13": 0, "best_win": 1315.0}, {"strategy": "Garanti 12 rätt av ~650", "cost": 20270.0, "realized_return": 6844.0, "realized_roi": 0.33764183522446967, "expected_roi": 1.336363869140338, "rounds_with_12plus": 5, "rounds_with_13": 0, "best_win": 1105.0}], "caveat": "Ingen strategi gick med vinst på de här omgångarna. Det faktiska utfallet ligger ändå inom vad modellen väntar sig, så fem år räcker inte för att avgöra om värdespel lönar sig: en enda 13-rättsträff kan ändra allt. Det som är säkert är att folket överspelar favoriter och underspelar skrällar. Spela för pengar du har råd att förlora."}/*END*/;
 const EXAMPLE_LABEL = "Exempel: Stryktipset omgång 4982, 5 december 2026. Svenska Spels startodds och folkets slutliga streck.";
+const EXAMPLE_ET_LABEL = "Exempel: Europatipset omgång 2635, 20 december 2026. Svenska Spels odds och folkets slutliga streck.";
+const EXAMPLE_ET = `nr,hemma,borta,odds_1,odds_x,odds_2,streck_1,streck_x,streck_2
+1,Arsenal,Manchester United,1.38,5.80,7.50,77,14,9
+2,Brighton,Ipswich,1.29,6.10,11.50,80,14,6
+3,Nottingham,Everton,2.38,3.35,3.30,47,29,24
+4,Sunderland,Crystal Palace,2.70,3.25,2.90,36,30,34
+5,Atalanta,Napoli,2.50,4.10,2.65,46,24,30
+6,Genoa,Udinese,2.28,3.20,3.55,49,31,20
+7,Torino,Cagliari,2.05,3.40,4.10,56,26,18
+8,Celta de Vigo,Atlético Madrid,4.25,3.45,2.00,16,27,57
+9,Deportivo A Coruña,Real Madrid,16.00,8.00,1.20,4,9,87
+10,Getafe,Levante,2.43,3.35,3.20,43,34,23
+11,Freiburg,Stuttgart,2.07,3.90,3.55,60,20,20
+12,Schalke 04,Mönchengladbach,2.33,3.80,3.05,45,27,28
+13,Royale Union SG,Club Brügge,2.28,3.85,3.00,52,25,23`;
+// Spelen: andel av potten (65 % av omsättningen) per vinstgrupp, se backtest/pool.py
+const PRODUCTS = {
+  stryktipset: {name:"Stryktipset", title:"Stryktipsanalys", shares:{10:.25, 11:.12, 12:.15, 13:.40}, minTurn:21e6, store:"stryk-input"},
+  europatipset: {name:"Europatipset", title:"Europatipsanalys", shares:{10:.25, 11:.12, 12:.22, 13:.39}, minTurn:5e6, store:"stryk-input-europatipset"}};
+var PRODUCT = "stryktipset";
+const PR = () => PRODUCTS[PRODUCT];
+const exampleCSV = () => PRODUCT === "europatipset" ? EXAMPLE_ET : EXAMPLE;
+const exampleLabel = () => PRODUCT === "europatipset" ? EXAMPLE_ET_LABEL : EXAMPLE_LABEL;
 const EXAMPLE = `nr,hemma,borta,odds_1,odds_x,odds_2,streck_1,streck_x,streck_2
 1,Brentford,Manchester City,3.70,4.00,1.96,26,25,49
 2,Manchester United,Coventry,1.49,5.10,6.00,62,22,16
@@ -371,12 +400,12 @@ function load(text, quiet, liveLabel){
   try {
     const t = text.trim(); let res;
     if (t.startsWith("{")) { res = parseSS(JSON.parse(t), method); if (res.turnover > 0){ $("turn").value = Math.min(120, Math.max(10, Math.round(res.turnover/5e6)*5)) } }
-    else res = {ms: parseCSV(t, method), label: t === EXAMPLE.trim() ? EXAMPLE_LABEL : "Egen omgång från CSV."};
-    if (res.ms.length !== 13) throw new Error("Hittade " + res.ms.length + " matcher, Stryktipset har 13");
+    else res = {ms: parseCSV(t, method), label: t === EXAMPLE.trim() ? EXAMPLE_LABEL : t === EXAMPLE_ET.trim() ? EXAMPLE_ET_LABEL : "Egen omgång från CSV."};
+    if (res.ms.length !== 13) throw new Error("Hittade " + res.ms.length + " matcher, " + PR().name + " har 13");
     ms = res.ms; label = liveLabel || res.label; raw = text; locks = {};
     if (liveAlt && text === liveCSV) ms.forEach(m => { const o = liveAlt[m.nr]; if (o && o.every(x => x > 1)) m.ptSS = fair(o, method) });
     if (!quiet){ $("loadmsg").className = "msg"; $("loadmsg").textContent = "Inläst: 13 matcher." }
-    try { localStorage.setItem("stryk-input", text) } catch(e) {}
+    try { localStorage.setItem(PR().store, text) } catch(e) {}
     render();
   } catch (e) { $("loadmsg").className = "msg err"; $("loadmsg").textContent = "Kunde inte läsa: " + e.message }
 }
@@ -415,7 +444,7 @@ function render(){
   const n = rowsOf(picks), p = hitP(ms,picks), sv = sysVal(ms,picks);
   const likely = picks.map((p,i) => [...p].reduce((b,x)=> ms[i].pt[S.indexOf(x)] > ms[i].pt[S.indexOf(b)] ? x : b));
   const share = likely.reduce((a,x,i)=>a*ms[i].pf[S.indexOf(x)],1);
-  const pot13 = turn*0.65*0.40;
+  const pot13 = turn*0.65*PR().shares[13];
   const payLikely = pot13/(turn*share+1);
   // Förväntad 13-rättsåterbetalning: summa över systemets rader av P(rad) * utdelning(rad)
   let ev = 0;
@@ -446,7 +475,7 @@ document.querySelectorAll('input[name=show]').forEach(el => el.addEventListener(
 try { const sv = localStorage.getItem("stryk-show"); const el = sv && document.querySelector(`input[name=show][value="${sv}"]`); if (el) el.checked = true } catch(e) {}
 $("method").addEventListener("change", () => load(raw, true));
 $("load").addEventListener("click", () => load($("input").value));
-$("reset").addEventListener("click", () => { $("input").value = EXAMPLE; load(EXAMPLE) });
+$("reset").addEventListener("click", () => { $("input").value = exampleCSV(); load(exampleCSV()) });
 $("unlock").addEventListener("click", () => { locks = {}; render() });
 $("copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("sys").textContent); $("copymsg").textContent = "Kopierat." }
@@ -474,7 +503,7 @@ function renderBacktest(){
 // --- senaste omgången: data/omgang.json skrivs av GitHub Actions (web/fetch_live.py) ---
 function drawToCSV(d){
   const rows = (d.drawEvents || []).map(e => {
-    const sf = e.svenskaFolket || {}, so = e.marketOdds || e.startOdds || e.odds || {}, ps = (e.match && e.match.participants) || [];
+    const sf = e.svenskaFolket || {}, so = e.marketOdds || e.odds || e.startOdds || {}, ps = (e.match && e.match.participants) || [];
     const [h, a] = (e.eventDescription || " - ").split(" - ");
     const name = (t, f) => ((ps.find(p => p.type === t) || {}).name || f || "").trim().replace(/[,;\t]/g, " ");
     const n = x => String(x ?? "").replace(",", ".");
@@ -488,8 +517,8 @@ async function loadLive(manual){
   catch(e){ if (manual){ $("loadmsg").className = "msg err"; $("loadmsg").textContent = "Kunde inte hämta senaste omgången." } return }
   $("live").hidden = false;
   const when = data.fetched_at ? new Date(data.fetched_at).toLocaleString("sv-SE", {weekday:"short", hour:"2-digit", minute:"2-digit"}) : "";
-  const d = (data.draws || []).find(x => (x.drawEvents || []).length === 13);
-  if (!d){ $("loadmsg").className = "msg"; $("loadmsg").textContent = `Ingen öppen Stryktipsomgång just nu (kollat ${when}). Visar ${manual ? "nuvarande data" : "exemplet"}.`; return }
+  const d = (data.draws || []).find(x => (x.productName || "Stryktipset") === PR().name && (x.drawEvents || []).length === 13);
+  if (!d){ $("loadmsg").className = "msg"; $("loadmsg").textContent = `Ingen öppen omgång av ${PR().name} just nu (kollat ${when}). Visar ${manual ? "nuvarande data" : "exemplet"}.`; return }
   const csv = drawToCSV(d);
   const evs = d.drawEvents || [];
   if (evs.some(e => e.marketOdds)){
@@ -498,22 +527,41 @@ async function loadLive(manual){
     liveCmpName = evs.every(e => !e.marketOdds || e.marketOdds.source === "Pinnacle") ? "Pinnacle" : "Aktuella odds";
   } else { liveCSV = null; liveAlt = null }
   const turnover = num(d.currentNetSale);
-  if (turnover > 0) $("turn").value = Math.min(120, Math.max(10, Math.round(Math.max(turnover, 2e7)/5e6)*5));
+  if (turnover > 0) $("turn").value = Math.min(120, Math.max(2, Math.round(Math.max(turnover, PR().minTurn)/1e6)));
   $("input").value = csv;
   const ev = d.drawEvents || [], mk = ev.filter(e => e.marketOdds), srcs = [...new Set(mk.map(e => e.marketOdds.source.startsWith("snitt") ? "snitt av flera bolag" : e.marketOdds.source))];
   const oddsAt = d.oddsApi && d.oddsApi.fetched_at ? new Date(d.oddsApi.fetched_at).toLocaleString("sv-SE", {weekday:"short", hour:"2-digit", minute:"2-digit"}) : "";
-  const oddsTxt = mk.length ? `Aktuella odds (${srcs.join(", ")}) för ${mk.length} av ${ev.length} matcher, hämtade ${oddsAt}${mk.length < ev.length ? ", Svenska Spels startodds för resten" : ""}` : "Svenska Spels startodds";
-  load(csv, true, `Stryktipset omgång ${d.drawNumber}, ${d.regCloseDescription || ""}. ${oddsTxt}. Folkets streck hämtade ${when}, de ändras fram till spelstopp.`);
+  const oddsTxt = mk.length ? `Aktuella odds (${srcs.join(", ")}) för ${mk.length} av ${ev.length} matcher, hämtade ${oddsAt}${mk.length < ev.length ? ", Svenska Spels odds för resten" : ""}` : "Svenska Spels odds";
+  load(csv, true, `${PR().name} omgång ${d.drawNumber}, ${d.regCloseDescription || ""}. ${oddsTxt}. Folkets streck hämtade ${when}, de ändras fram till spelstopp.`);
   if (ms.length && manual){ $("loadmsg").className = "msg"; $("loadmsg").textContent = "Senaste omgången inläst." }
 }
 $("live").addEventListener("click", () => loadLive(true));
 
-let start = EXAMPLE;
-try { const s = localStorage.getItem("stryk-input"); if (s) start = s } catch(e) {}
-$("input").value = start;
-load(start, true);
-if (!ms.length){ $("input").value = EXAMPLE; load(EXAMPLE, true) }
-if (location.protocol.startsWith("http")) loadLive(false);
+function startProduct(){
+  const P = PR();
+  document.title = P.title; $("h1name").textContent = P.title;
+  document.querySelectorAll(".produrl").forEach(el => el.textContent = PRODUCT);
+  $("btprod").hidden = PRODUCT === "stryktipset";
+  liveCSV = null; liveAlt = null; $("loadmsg").textContent = "";
+  $("turn").value = PRODUCT === "europatipset" ? 8 : 35;
+  let start = exampleCSV();
+  try { const s = localStorage.getItem(P.store); if (s) start = s } catch(e) {}
+  $("input").value = start;
+  load(start, true);
+  if (!ms.length){ $("input").value = exampleCSV(); load(exampleCSV(), true) }
+  if (location.protocol.startsWith("http")) loadLive(false);
+}
+{ let p = new URLSearchParams(location.search).get("spel");
+  try { p = p || localStorage.getItem("stryk-product") } catch(e) {}
+  if (PRODUCTS[p]) PRODUCT = p;
+  document.querySelector(`input[name=prod][value="${PRODUCT}"]`).checked = true; }
+document.querySelectorAll('input[name=prod]').forEach(el => el.addEventListener("change", () => {
+  PRODUCT = el.value; try { localStorage.setItem("stryk-product", PRODUCT) } catch(e) {}
+  const u = new URL(location.href); if (PRODUCT === "stryktipset") u.searchParams.delete("spel"); else u.searchParams.set("spel", PRODUCT);
+  try { history.replaceState(null, "", u) } catch(e) {}
+  startProduct();
+}));
+startProduct();
 renderBacktest();
 
 // --- reducering till ett fast pris (samma metod som reduce.py) ---
@@ -521,21 +569,21 @@ var COSTS = [24,48,64,96,128,150,200,250,300,400,500,750,1000,2000];
 var PROF_HINT = {"0":"Raderna väljs bara efter förväntad utdelning. Träffar mer sällan, men vinsterna blir större.",
   "0.5":"Väger förväntad utdelning mot chansen till 12 rätt. Bäst i backtesten.",
   "0.85":"Sprider raderna så att fler utfall ger 12 rätt. Vinner oftare, men mindre."};
-var SHARES = {10:.25, 11:.12, 12:.15, 13:.40}, SIMS = null, STAMP = null, GEN = 0, redTimer = null;
+var SIMS = null, STAMP = null, GEN = 0, redTimer = null;
 var POW3 = (()=>{ const p=[]; let x=1; for(let i=12;i>=0;i--){ p[i]=x; x*=3 } return p })();
 function folkDist(pc){ const d=new Float64Array(14); d[0]=1; for(let i=0;i<13;i++){ const p=pc[i]; for(let k=i+1;k>0;k--) d[k]=d[k]*(1-p)+d[k-1]*p; d[0]*=1-p } return d }
 function payFor(out, T){ // utdelning per rad för 10..13 rätt givet utfall, med 15-kronorsregeln
   const pc=new Float64Array(13); for(let i=0;i<13;i++) pc[i]=ms[i].pf[out[i]];
-  const d=folkDist(pc), pot=T*0.65, pay=new Float64Array(14); let moved=0;
+  const d=folkDist(pc), pot=T*0.65, pay=new Float64Array(14), SHARES=PR().shares; let moved=0;
   for (const k of [10,11,12]){ const a=pot*SHARES[k]/Math.max(d[k]*T+1,1); if(a<15){ moved+=pot*SHARES[k] } else pay[k]=a }
   pay[13]=(pot*SHARES[13]+moved)/Math.max(d[13]*T+1,1); return pay;
 }
 function rng(seed){ let s=seed>>>0||1; return ()=>{ s=Math.imul(s,1664525)+1013904223>>>0; return s/4294967296 } }
 function sims(T){ // slumpade utfall för 10–11 rätt och täckning
-  if (SIMS && SIMS.T===T && SIMS.ms===ms) return SIMS;
+  if (SIMS && SIMS.T===T && SIMS.ms===ms && SIMS.product===PRODUCT) return SIMS;
   const SIM=800, rand=rng(12345), outs=new Int8Array(SIM*13), pay10=new Float64Array(SIM), pay11=new Float64Array(SIM);
   for(let s=0;s<SIM;s++){ for(let i=0;i<13;i++){ const u=rand(), pt=ms[i].pt; outs[s*13+i]= u<pt[0]?0:u<pt[0]+pt[1]?1:2 } const pw=payFor(outs.subarray(s*13,s*13+13),T); pay10[s]=pw[10]; pay11[s]=pw[11] }
-  return SIMS={T, ms, SIM, outs, pay10, pay11};
+  return SIMS={T, ms, SIM, outs, pay10, pay11, product:PRODUCT};
 }
 function scoreSystem(picks, T){ // alla rader i ett system, med förväntad utdelning per rad
   const opts=picks.map(p=>S.map((s,i)=>p.has(s)?i:-1).filter(i=>i>=0));
@@ -617,7 +665,7 @@ function runReduce(){
         + line("Förväntad återbetalning", money(red.ev), money(full.ev), red.ev, full.ev, "modellens medelvärde, per omgång")
         + `</tbody>`;
       $("r_note").textContent = `Chanserna gäller en omgång. Det reducerade spelet byter lite träffchans mot rader som färre andra har, så vinsterna blir större. Återbetalningen är modellens medelvärde (${fmt(red.ev/red.n,2)} kr per krona) och kommer mest från sällsynta storvinster. Modellen är för optimistisk: i backtesten på 257 omgångar fick reducerade spel tillbaka 50–67 % av insatsen, ungefär en tredjedel av modellens siffra, och fullt system 36 %.`;
-      showExport("Stryktipset\n"+chosen.map(r=>"E,"+Array.from(B.rows.subarray(r*13,r*13+13)).map(i=>S[i]).join(",")).join("\n")+"\n");
+      showExport(PR().name+"\n"+chosen.map(r=>"E,"+Array.from(B.rows.subarray(r*13,r*13+13)).map(i=>S[i]).join(",")).join("\n")+"\n");
       $("redmsg").textContent=`Klart på ${fmt((performance.now()-t0)/1000,1)} s.`;
     }catch(e){ $("redmsg").className="msg err"; $("redmsg").textContent=e.message }
   }, 20);
@@ -633,7 +681,7 @@ $("cost").addEventListener("input", ()=>{ syncRedUI(); clearReduced() });
 $("domsys").addEventListener("click", ()=>{
   if(!lastPicks) return;
   const n=rowsOf(lastPicks);
-  showExport("Stryktipset\nM"+n+","+lastPicks.map(p=>S.filter(s=>p.has(s)).join("")).join(",")+"\n", "Filen innehåller nu kupongens fulla system: "+fmt(n)+" rader, "+fmt(n)+" kr. Ändra priset för att gå tillbaka till det reducerade spelet.");
+  showExport(PR().name+"\nM"+n+","+lastPicks.map(p=>S.filter(s=>p.has(s)).join("")).join(",")+"\n", "Filen innehåller nu kupongens fulla system: "+fmt(n)+" rader, "+fmt(n)+" kr. Ändra priset för att gå tillbaka till det reducerade spelet.");
 });
 $("r_copy").addEventListener("click", async ()=>{
   if(!exportText){ $("r_msg").textContent="Vänta tills spelet är uträknat."; return }

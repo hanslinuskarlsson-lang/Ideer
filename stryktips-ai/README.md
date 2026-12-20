@@ -1,6 +1,6 @@
 # Stryktips-AI
 
-Spelhjälp för Stryktipset. Den jämför **verklig sannolikhet** (från odds, med
+Spelhjälp för Stryktipset och Europatipset. Den jämför **verklig sannolikhet** (från odds, med
 bolagens marginal borträknad) med **folkets streck** för att hitta underspelade
 tecken, och föreslår ett system inom en budget.
 
@@ -52,6 +52,8 @@ python3 -m pytest -q
 # Hämta öppen omgång från Svenska Spel, bygg 1 296-raders grundsystem,
 # reducera till 96 rader och skriv fil för Externa systemspel
 PYTHONPATH=src python3 -m stryktips --svenskaspel --rader 1296 --reducera blandat --till 96 --fil stryktipset.txt
+# Samma för Europatipset
+PYTHONPATH=src python3 -m stryktips --svenskaspel --produkt europatipset --rader 648 --reducera blandat --till 48 --fil europatipset.txt
 
 # Backtest
 PYTHONPATH=src python3 -m stryktips.collect.svenskaspel 4700 4982   # hämta omgångar (cachas)
@@ -114,5 +116,13 @@ Med en nyckel från the-odds-api.com hämtar jobbet även aktuella odds (`web/ma
 Pinnacle om bolaget finns, annars snittet av bolagen i regionen eu. Utan nyckel används Svenska
 Spels startodds. Lägg nyckeln som repository secret `ODDS_API_KEY` (Settings → Secrets and
 variables → Actions). För att spara krediter (gratisnivån har 500 i månaden, 1 per liga och
-hämtning) hämtas odds var 30:e minut under de sista 9 timmarna före spelstopp, en gång på
-morgonen övriga dagar, och alltid när jobbet startas för hand.
+hämtning) hämtas odds vid varje körning de sista 3 timmarna före spelstopp för Stryktipset
+(2 för Europatipset), en gång på morgonen (Stryktipset varje dag, Europatipset bara
+spelstoppsdagen), och alltid när jobbet startas för hand. Ungefär 100 krediter i veckan.
+
+### Europatipset
+
+Sidan har ett val mellan Stryktipset och Europatipset (länk: `?spel=europatipset`). Europatipset
+har två omgångar i veckan, lägre omsättning (4–11 mkr) och en annan fördelning av potten:
+13 rätt 39 %, 12 rätt 22 %, 11 rätt 12 %, 10 rätt 25 % (kontrollerat mot omgång 2560–2634).
+15-kronorsregeln gäller också. Backtesten är bara gjord på Stryktipset.

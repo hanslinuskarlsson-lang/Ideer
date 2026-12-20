@@ -28,7 +28,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .backtest.pool import PoolParams, correct_count_dist
+from .backtest.pool import PRODUCT_SHARES, PoolParams, correct_count_dist
 from .value import SIGNS, Match, SystemPick
 
 MAX_BASE_ROWS = 60_000
@@ -151,13 +151,14 @@ def reduce_system(
     turnover_sek: float = 40_000_000,
     sims: int = 2000,
     seed: int = 1,
+    product: str = "stryktipset",
 ) -> Reduced:
     rng = np.random.default_rng(seed)
     p_true = np.array([m.p_true for m in matches])
     p_folk = np.array([m.p_folk for m in matches])
     rows = base_rows(system)
     outcomes = sample_outcomes(p_true, sims, rng)
-    params = PoolParams(turnover_sek=turnover_sek)
+    params = PoolParams(turnover_sek=turnover_sek, shares=PRODUCT_SHARES[product])
     pay = payout_table(p_folk, outcomes, params)
     C = _correct(rows, outcomes)                                   # (R, S)
     low = pay.copy()

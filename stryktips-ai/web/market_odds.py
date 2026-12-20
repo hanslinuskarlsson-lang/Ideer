@@ -52,6 +52,15 @@ LEAGUES = {
     ("UEFA Nations League", "Internationell"): "soccer_uefa_nations_league",
     ("VM", "Internationell"): "soccer_fifa_world_cup",
     ("VM-kval, Europa", "Internationell"): "soccer_fifa_world_cup_qualifiers_europe",
+    # Vanliga på Europatipset
+    ("Conference League", "Internationell"): "soccer_uefa_europa_conference_league",
+    ("Women´s Champions League", "Internationell"): "soccer_uefa_champs_league_women",
+    ("Women's Champions League", "Internationell"): "soccer_uefa_champs_league_women",
+    ("Coppa Italia", "Italien"): "soccer_italy_coppa_italia",
+    ("DFB Pokal", "Tyskland"): "soccer_germany_dfb_pokal",
+    ("Copa del Rey", "Spanien"): "soccer_spain_copa_del_rey",
+    ("Coupe de France", "Frankrike"): "soccer_france_coupe_de_france",
+    ("Ligue 2", "Frankrike"): "soccer_france_ligue_two",
 }
 
 # Ord som inte skiljer lag åt

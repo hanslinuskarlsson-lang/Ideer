@@ -74,7 +74,8 @@ def load_round(
     return matches
 
 
-def load_svenskaspel(draw_number: int | None = None, method: str = "power") -> tuple[list[Match], float]:
+def load_svenskaspel(draw_number: int | None = None, method: str = "power",
+                     product: str = "stryktipset") -> tuple[list[Match], float]:
     """Läs en omgång direkt från Svenska Spels API (öppen omgång om inget nummer ges).
 
     Verklig sannolikhet tas från Svenska Spels egna odds (startOdds), som är mjukare än
@@ -84,12 +85,12 @@ def load_svenskaspel(draw_number: int | None = None, method: str = "power") -> t
     from .odds import fair_probs
 
     if draw_number is None:
-        draws = open_draws()
+        draws = open_draws(product)
         if not draws:
-            raise ValueError("Ingen öppen Stryktipsomgång just nu")
+            raise ValueError(f"Ingen öppen omgång av {product.capitalize()} just nu")
         payload = {"draw": draws[0], "result": None}
     else:
-        payload = fetch_draw(draw_number) or {}
+        payload = fetch_draw(draw_number, product=product) or {}
     d = parse(payload)
     if not d:
         raise ValueError("Hittade ingen omgång")

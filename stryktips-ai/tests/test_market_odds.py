@@ -77,19 +77,27 @@ def test_add_market_odds_matches_all_13(monkeypatch):
 
 def test_odds_due_saves_credits(monkeypatch):
     monkeypatch.delenv("FORCE_ODDS", raising=False)
-    d = {"regCloseTime": "2026-12-05T15:59:00+01:00"}
     at = lambda s: dt.datetime.fromisoformat(s)  # noqa: E731
-    assert fetch_live.odds_due(d, at("2026-12-05T10:07:00+00:00"))      # lördag, 5 h kvar
-    assert not fetch_live.odds_due(d, at("2026-12-03T12:07:00+00:00"))  # onsdag mitt på dagen
-    assert fetch_live.odds_due(d, at("2026-12-03T06:07:00+00:00"))      # onsdag morgon
-    assert not fetch_live.odds_due(d, at("2026-12-05T15:07:00+00:00"))  # efter spelstopp
+    st = {"productName": "Stryktipset", "regCloseTime": "2026-12-05T15:59:00+01:00"}   # lördag 14:59 UTC
+    assert fetch_live.odds_due(st, at("2026-12-05T12:07:00+00:00"))      # 3 h kvar
+    assert not fetch_live.odds_due(st, at("2026-12-05T10:07:00+00:00"))  # 5 h kvar, mitt på dagen
+    assert fetch_live.odds_due(st, at("2026-12-03T06:07:00+00:00"))      # onsdag morgon
+    assert not fetch_live.odds_due(st, at("2026-12-03T06:37:00+00:00"))  # bara en morgonkörning
+    assert not fetch_live.odds_due(st, at("2026-12-03T12:07:00+00:00"))
+    assert not fetch_live.odds_due(st, at("2026-12-05T15:07:00+00:00"))  # efter spelstopp
+    et = {"productName": "Europatipset", "regCloseTime": "2026-12-06T14:59:00+01:00"}  # söndag 13:59 UTC
+    assert fetch_live.odds_due(et, at("2026-12-06T12:31:00+00:00"))      # 1,5 h kvar
+    assert not fetch_live.odds_due(et, at("2026-12-06T11:31:00+00:00"))  # 2,5 h kvar
+    assert fetch_live.odds_due(et, at("2026-12-06T06:01:00+00:00"))      # morgonen samma dag
+    assert not fetch_live.odds_due(et, at("2026-12-05T06:01:00+00:00"))  # dagen före
     monkeypatch.setenv("FORCE_ODDS", "1")
-    assert fetch_live.odds_due(d, at("2026-12-03T12:07:00+00:00"))
+    assert fetch_live.odds_due(st, at("2026-12-03T12:07:00+00:00"))
 
 
 def test_carry_over_keeps_previous_odds():
     mo = {"one": 2, "x": 3, "two": 4, "source": "Pinnacle"}
-    prev = {"draws": [{"drawNumber": 1, "oddsApi": {"matched": 2, "fetched_at": "t0"},
+    prev = {"draws": [{"drawNumber": 9, "productName": "Europatipset", "drawEvents": [{"eventNumber": 2, "marketOdds": {"x": 1}}]},
+                      {"drawNumber": 1, "oddsApi": {"matched": 2, "fetched_at": "t0"},
                        "drawEvents": [{"eventNumber": 1, "marketOdds": mo}, {"eventNumber": 2, "marketOdds": mo}]}]}
     new_odds = {"one": 2.2, "x": 3, "two": 3.6, "source": "Pinnacle"}
     d = {"drawNumber": 1, "drawEvents": [{"eventNumber": 1, "marketOdds": new_odds}, {"eventNumber": 2}, {"eventNumber": 3}]}
