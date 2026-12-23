@@ -18,6 +18,7 @@ import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
 import android.provider.Settings
+import android.util.Log
 import android.app.KeyguardManager
 import android.webkit.WebView
 
@@ -46,8 +47,14 @@ class Vakt : Service() {
     private val oppenTill = HashMap<String, Long>()
 
     private val takt = object : Runnable {
+        private var forra = 0L
+
         override fun run() {
+            val start = SystemClock.uptimeMillis()
+            if (forra != 0L && start - forra > 5 * TAKT_MS) Log.w("Korren", "takten stod still ${start - forra} ms")
             las()
+            forra = SystemClock.uptimeMillis()
+            if (forra - start > 500) Log.w("Korren", "läsningen tog ${forra - start} ms")
             handler.postDelayed(this, TAKT_MS)
         }
     }
@@ -126,6 +133,7 @@ class Vakt : Service() {
         val slut = till != null && !bytt
         if (!slut) oppenTill.remove(paket)
         visad = nu
+        Log.i("Korren", "visar paus, ny app=$bytt, slut=$slut, ${System.currentTimeMillis() - senast} ms efter appen")
         startActivity(
             Intent(this, PausActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)

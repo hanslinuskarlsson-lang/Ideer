@@ -3,7 +3,16 @@
 set -u
 APK=$1; UT=${2:-skarmbilder}; mkdir -p "$UT"; FEL=0
 bild() { adb exec-out screencap -p > "$UT/$1.png"; }
-ok() { if [ "$1" = 0 ]; then echo "OK   $2"; else echo "FEL  $2"; FEL=1; bild "fel-$FEL-$RANDOM"; fi; }
+# Vad som hände i appen och hur belastad maskinen var
+diag() {
+  adb shell cat /proc/loadavg | sed 's/^/DIAG last /'
+  adb shell top -b -n1 -m 8 | tail -8 | sed 's/^/DIAG top /'
+  P=$(adb shell pidof se.snigel | tr -d '\r')
+  adb shell su 0 debuggerd -b "$P" 2>&1 | grep -A22 '"se.snigel"' | cut -c1-170 | sed 's/^/DIAG stack /'
+  adb logcat -d -v time | grep -E 'Korren|Choreographer|Displayed|ANR in|Slow|START u0|WebViewFactory|cr_' | grep -vE 'gms|vending' | tail -45 | cut -c1-210 | sed 's/^/DIAG /'
+  echo 'DIAG ----'
+}
+ok() { if [ "$1" = 0 ]; then echo "OK   $2"; else echo "FEL  $2"; FEL=1; bild "fel-$FEL-$RANDOM"; diag; fi; }
 # Mitten av första elementet vars text matchar, eller inget
 var() {
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || return

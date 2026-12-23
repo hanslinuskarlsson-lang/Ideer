@@ -4,10 +4,20 @@ set -u
 APK=$1; UT=${2:-skarmbilder}; mkdir -p "$UT"; FEL=0
 framme() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'; }
 bild() { adb exec-out screencap -p > "$UT/$1.png"; }
+# Vad som hände i appen och hur belastad maskinen var
+diag() {
+  adb shell cat /proc/loadavg | sed 's/^/DIAG last /'
+  adb shell top -b -n1 -m 8 | tail -8 | sed 's/^/DIAG top /'
+  P=$(adb shell pidof se.snigel | tr -d '\r')
+  adb shell su 0 debuggerd -b "$P" 2>&1 | grep -A22 '"se.snigel"' | cut -c1-170 | sed 's/^/DIAG stack /'
+  adb logcat -d -v time | grep -E 'Korren|Choreographer|Displayed|ANR in|Slow|START u0|WebViewFactory|cr_' | grep -vE 'gms|vending' | tail -45 | cut -c1-210 | sed 's/^/DIAG /'
+  echo 'DIAG ----'
+}
 # vanta <mönster> <sekunder> <vad>
 vanta() {
   for _ in $(seq "$2"); do framme | grep -qE "$1" && { echo "OK   $3"; return; }; sleep 1; done
   echo "FEL  $3 (framme: $(framme))"; FEL=1
+  diag
 }
 APP=
 for a in com.google.android.deskclock com.android.deskclock com.google.android.contacts com.android.contacts com.android.settings; do
