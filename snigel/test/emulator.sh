@@ -23,12 +23,13 @@ adb shell "run-as se.snigel sh -c 'mkdir -p shared_prefs && cat > shared_prefs/s
 XML
 adb shell settings put secure enabled_accessibility_services se.snigel/se.snigel.Vakt
 adb shell settings put secure accessibility_enabled 1
-sleep 3
+sleep 12
 adb shell am start -n se.snigel/.MainActivity >/dev/null; sleep 4; bild 0-installningar
+adb shell input tap 300 660; sleep 2; bild 0-valj-tid; adb shell input keyevent BACK; sleep 1
 adb shell input keyevent HOME; sleep 2
 
 starta; vanta 'se.snigel/.PausActivity' 15 'pausen visas när appen öppnas'
-sleep 3; bild 1-paus
+sleep 1; bild 1-paus
 adb shell input keyevent BACK; sleep 2
 framme | grep -qE "snigel|$APP" && { echo "FEL  bakåt går till hemskärmen ($(framme))"; FEL=1; } || echo 'OK   bakåt går till hemskärmen'
 

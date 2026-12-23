@@ -12,6 +12,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.InputMethodManager
+import android.webkit.WebView
 
 /** Märker vilken app som är framme och visar pausen för de valda apparna. */
 class Vakt : AccessibilityService() {
@@ -32,6 +33,14 @@ class Vakt : AccessibilityService() {
         minne = Minne(this)
         registerReceiver(upplast, IntentFilter(Intent.ACTION_USER_PRESENT))
         igang = this
+        // Första webbvyn tar lång tid att starta. Gör det nu, så att första pausen inte är tom
+        handler.post { varm() }
+    }
+
+    private fun varm() {
+        val webb = WebView(this)
+        webb.loadUrl("file:///android_asset/paus.html")
+        handler.postDelayed(webb::destroy, 10_000)
     }
 
     override fun onDestroy() {

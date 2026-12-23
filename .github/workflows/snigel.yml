@@ -48,7 +48,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: skarmbilder, path: skarmbilder }
-      - name: Små bilder i loggen (tillfälligt)
+      - name: Små bilder i loggen
         if: always()
         run: |
           sudo apt-get install -y -qq imagemagick >/dev/null 2>&1
