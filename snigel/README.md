@@ -12,7 +12,7 @@ sig i skalet och vilar om du låter bli. Den blir aldrig ledsen, och inga streak
 ## Delar
 - `app/src/main/assets/paus.html` – pausskärmen. Samma fil är **webbprototypen**: öppnad i en webbläsare
   visar den en låtsad hemskärm att prova från.
-- `Vakt.kt` – tillgänglighetstjänst som märker vilken app som är framme.
+- `Vakt.kt` – tjänst som läser Androids användningslogg och märker vilken app som är framme.
 - `PausActivity.kt` – visar `paus.html` och kopplar knapparna.
 - `MainActivity.kt` – inställningar. `Minne.kt` – det som sparas.
 
@@ -20,9 +20,14 @@ Appen läser inte skärmens innehåll och har ingen internetbehörighet. Allt sp
 
 ## Installera (Android 10 eller senare)
 1. Hämta `snigel-apk` från senaste körningen av **Snigel (Android)** under Actions, packa upp och öppna APK:n på telefonen.
-2. Öppna Snigel → **Slå på Snigel** → välj Snigel under installerade/nedladdade appar.
-3. Säger Android 13+ att inställningen är begränsad: Inställningar → Appar → Snigel → ⋮ →
+2. Öppna Snigel och ge de två tillstånden: **användningsåtkomst** och **visning över andra appar**.
+3. Säger Android att en inställning är begränsad: Inställningar → Appar → Snigel → ⋮ →
    **Tillåt begränsade inställningar**, och gör om steg 2.
+4. Välj appar och tider.
+
+Uppdatera genom att installera en ny APK ovanpå. Inställningarna finns kvar.
+
+Snigel använder med flit inte tillgänglighetstjänsten: Play Protect blockerar nedladdade appar som gör det.
 
 Stänger telefonen av Snigel i bakgrunden (vanligt på bl.a. Samsung och Xiaomi): sätt batteri till **Obegränsad**.
 

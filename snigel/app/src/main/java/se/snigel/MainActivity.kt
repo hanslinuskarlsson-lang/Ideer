@@ -2,8 +2,8 @@ package se.snigel
 
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.ComponentName
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
@@ -15,13 +15,14 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
 
-/** Inställningar: slå på vakten, välj appar och hur länge var och en får vara öppen. */
+/** Inställningar: ge tillstånd, välj appar och hur länge var och en får vara öppen. */
 class MainActivity : Activity() {
     private class App(val paket: String, val namn: String) { override fun toString() = namn }
 
     private lateinit var minne: Minne
     private lateinit var status: TextView
-    private lateinit var vaktknapp: Button
+    private lateinit var serKnapp: Button
+    private lateinit var visaKnapp: Button
     private lateinit var rader: ArrayAdapter<App>
 
     override fun onCreate(sparat: Bundle?) {
@@ -30,17 +31,17 @@ class MainActivity : Activity() {
         val apparna = appar()
 
         status = text(16f, R.color.blek)
-        vaktknapp = Button(this).apply {
-            text = "Slå på Snigel"
-            isAllCaps = false
-            setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        serKnapp = knapp("Tillåt användningsåtkomst") { Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS) }
+        visaKnapp = knapp("Tillåt visning över andra appar") {
+            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
         }
         val huvud = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(28), dp(24), dp(12))
             addView(text(36f, R.color.black).apply { text = "Snigel" })
             addView(status)
-            addView(vaktknapp)
+            addView(serKnapp)
+            addView(visaKnapp)
             addView(text(20f, R.color.black).apply {
                 text = "Tryck på en app för att välja tid"
                 setPadding(0, dp(24), 0, 0)
@@ -74,12 +75,17 @@ class MainActivity : Activity() {
     }
 
     private fun uppdatera() {
-        val pa = vaktenPa()
+        Vakt.startaEllerStoppa(this)
+        val ser = Vakt.serAppar(this)
+        val visar = Vakt.farVisa(this)
         val n = minne.avstattSjuDagar()
-        vaktknapp.visibility = if (pa) View.GONE else View.VISIBLE
+        serKnapp.visibility = if (ser) View.GONE else View.VISIBLE
+        visaKnapp.visibility = if (visar) View.GONE else View.VISIBLE
         status.text = when {
-            !pa -> "Snigel är av. Slå på den under Tillgänglighet för att få pauser."
-            minne.valda.isEmpty() -> "Snigel är på. Välj en till tre appar nedan."
+            !ser && !visar -> "Snigel behöver två tillstånd: ett för att märka vilken app du öppnar och ett för att visa pausen."
+            !ser -> "Ett tillstånd kvar, för att märka vilken app du öppnar."
+            !visar -> "Ett tillstånd kvar, för att visa pausen."
+            minne.valda.isEmpty() -> "Allt är klart. Välj en till tre appar nedan."
             n == 0 -> "Snigel är på."
             else -> "Snigel är på. Du har låtit bli $n ${if (n == 1) "gång" else "gånger"} på sju dagar."
         }
@@ -111,10 +117,10 @@ class MainActivity : Activity() {
             .show()
     }
 
-    private fun vaktenPa(): Boolean {
-        val pa = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
-        val vakt = ComponentName(this, Vakt::class.java)
-        return pa.split(':').any { ComponentName.unflattenFromString(it) == vakt }
+    private fun knapp(etikett: String, mal: () -> Intent) = Button(this).apply {
+        text = etikett
+        isAllCaps = false
+        setOnClickListener { startActivity(mal()) }
     }
 
     /** Alla appar med ikon, de valda först. */

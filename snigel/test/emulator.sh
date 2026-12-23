@@ -21,16 +21,18 @@ adb shell "run-as se.snigel sh -c 'mkdir -p shared_prefs && cat > shared_prefs/s
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map><int name="minuter_$APP" value="1" /><set name="valda"><string>$APP</string></set></map>
 XML
-adb shell settings put secure enabled_accessibility_services se.snigel/se.snigel.Vakt
-adb shell settings put secure accessibility_enabled 1
-sleep 12
-adb shell am start -n se.snigel/.MainActivity >/dev/null; sleep 4; bild 0-installningar
-adb shell input tap 300 660; sleep 2; bild 0-valj-tid; adb shell input keyevent BACK; sleep 1
+adb shell am start -n se.snigel/.MainActivity >/dev/null; sleep 4; bild 0a-forsta-start
+adb shell appops set se.snigel GET_USAGE_STATS allow
+adb shell appops set se.snigel SYSTEM_ALERT_WINDOW allow
+adb shell input keyevent HOME; sleep 1
+adb shell am start -n se.snigel/.MainActivity >/dev/null; sleep 12; bild 0b-installningar
 adb shell input keyevent HOME; sleep 2
 
 starta; vanta 'se.snigel/.PausActivity' 15 'pausen visas när appen öppnas'
 sleep 1; bild 1-paus
-adb shell input keyevent BACK; sleep 2
+adb shell input keyevent SLEEP; sleep 2; adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard
+vanta 'PausActivity' 10 'pausen finns kvar efter att skärmen släckts'
+sleep 1; adb shell input keyevent BACK; sleep 2
 framme | grep -qE "snigel|$APP" && { echo "FEL  bakåt går till hemskärmen ($(framme))"; FEL=1; } || echo 'OK   bakåt går till hemskärmen'
 
 # Knapparna ligger längst ner: mät från skärmens storlek och täthet (56 + 8 + 64 dp, 28 dp marginal)
@@ -59,6 +61,10 @@ framme | grep -qE "snigel|$APP" && { echo "FEL  Klart för nu går till hemskär
 starta; vanta 'PausActivity' 10 'tredje pausen visas'; sleep 1; tryck 120; sleep 5
 adb shell run-as se.snigel cat shared_prefs/snigel.xml | tee "$UT/minne.xml"
 grep -q 'avstatt' "$UT/minne.xml" && echo 'OK   Låt bli räknas' || { echo 'FEL  Låt bli räknas'; FEL=1; }
+
+adb install -r "$APK" >/dev/null; sleep 4; adb shell input keyevent HOME; sleep 1
+starta; vanta 'PausActivity' 10 'pausen fungerar efter uppdatering utan att Snigel öppnats'
+adb shell input keyevent BACK; sleep 1
 
 adb logcat -d -b crash | grep -A15 se.snigel && { echo 'FEL  krasch i loggen'; FEL=1; }
 [ $FEL = 0 ] && echo 'ALLT OK' || echo 'NÅGOT FALLERADE'

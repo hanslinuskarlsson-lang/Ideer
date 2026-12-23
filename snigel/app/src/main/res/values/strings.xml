@@ -1,4 +1,3 @@
 <resources>
     <string name="namn">Snigel</string>
-    <string name="vakt_beskrivning">Märker när du öppnar en app du har valt och visar en kort paus. Snigel ser bara vilken app som är framme, inte vad som står på skärmen, och har ingen tillgång till internet.</string>
 </resources>
