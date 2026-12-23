@@ -1,0 +1,19 @@
+<resources>
+    <color name="papper">#F7F7F5</color>
+    <color name="black">#161716</color>
+    <color name="blek">#5D605D</color>
+    <bool name="ljust">true</bool>
+    <style name="Snigel" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/papper</item>
+        <item name="android:statusBarColor">@color/papper</item>
+        <item name="android:navigationBarColor">@color/papper</item>
+        <item name="android:windowLightStatusBar">@bool/ljust</item>
+        <item name="android:windowLightNavigationBar">@bool/ljust</item>
+        <item name="android:colorAccent">@color/black</item>
+        <item name="android:textColorPrimary">@color/black</item>
+        <item name="android:textColorSecondary">@color/blek</item>
+        <item name="android:fontFamily">serif</item>
+    </style>
+</resources>
