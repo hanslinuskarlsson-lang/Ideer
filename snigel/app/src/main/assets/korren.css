@@ -25,3 +25,6 @@ button, .filebtn { border-radius: 28px; min-height: 56px; }
 .notter .ny { animation: ny .5s ease-out .4s both; }
 @keyframes ny { from { transform: translateY(-26px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .notter .ny { animation: none; } }
+.namnrad { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.namnrad h1 { overflow-wrap: anywhere; margin: 0; }
+.namnrad button { width: auto; flex: none; border: 0; background: none; padding: 0 0 0 12px; min-height: 48px; color: var(--muted); font-size: .92rem; text-decoration: underline; text-underline-offset: 3px; }

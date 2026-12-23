@@ -2,7 +2,7 @@ import { EXERCISES, SYSTEMS, FEELING_WORDS, BREATH_PATTERNS } from './library.js
 import * as store from './store.js';
 import { chooseExercise, chooseQuestion } from './planner.js';
 import * as ai from './ai.js';
-import { bro, companionHtml, NOTTER_PER_CHECKIN } from './companion.js';
+import { bro, companionHtml, medKompis, aterstallKompis, NOTTER_PER_CHECKIN } from './companion.js';
 import { plantSvg, plantDays, milestoneFor, nextMilestone } from './plant.js';
 
 const APP_VERSION = '0.3.1';
@@ -150,7 +150,9 @@ function renderHome() {
   const doneToday = state.checkins.some((c) => c.date === store.dateKey());
   app.innerHTML = `
     <section class="screen">
-      <h1>${bro ? esc(bro.namn()) : 'Medkänsla, dagligen'}</h1>
+      ${bro
+        ? `<div class="namnrad"><h1>${esc(bro.namn())}</h1><button data-act="rename">Byt namn</button></div>`
+        : '<h1>Medkänsla, dagligen</h1>'}
       <p class="lead">${esc(greeting())}</p>
       ${plantCardHtml()}
       ${weekHtml()}
@@ -508,7 +510,7 @@ function renderSettings() {
     <section class="screen">
       <h2>Inställningar</h2>
       ${bro ? `<button class="primary" data-act="apps">Appar och tider</button>
-      <p class="muted small">Välj vilka appar som får en paus och hur länge var och en får vara öppen. Där byter du också namn på ${esc(bro.namn())}.</p>` : ''}
+      <p class="muted small">Välj vilka appar som får en paus och hur länge var och en får vara öppen.</p>` : ''}
       <label class="field">Veckorytm (dagar per vecka)
         <select id="goal">
           ${[2, 3, 4, 5, 6, 7].map((n) => `<option ${n === state.settings.weeklyGoal ? 'selected' : ''}>${n}</option>`).join('')}
@@ -569,6 +571,7 @@ function renderSettings() {
     try {
       const key = state.settings.geminiKey;
       state = store.importJson(await file.text());
+      if (bro) aterstallKompis(state);
       state.settings.geminiKey = state.settings.geminiKey || key;
       persist();
       toast('Data importerad.');
@@ -617,8 +620,9 @@ app.addEventListener('click', (e) => {
     case 'support': return renderSupport();
     case 'breathe': return renderBreatheSetup();
     case 'apps': return bro.appval();
+    case 'rename': return bro.bytNamn();
     case 'export': {
-      if (bro) return bro.exportera(`cft-coach-${store.dateKey()}.json`, store.exportJson(state));
+      if (bro) return bro.exportera(`cft-coach-${store.dateKey()}.json`, medKompis(store.exportJson(state)));
       const blob = new Blob([store.exportJson(state)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

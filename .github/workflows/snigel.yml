@@ -27,6 +27,10 @@ jobs:
 
   prova:
     needs: bygg
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [emulator, coach]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -44,10 +48,10 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: false
-          script: bash snigel/test/emulator.sh snigel.apk skarmbilder
+          script: bash snigel/test/${{ matrix.test }}.sh snigel.apk skarmbilder
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: skarmbilder, path: skarmbilder }
+        with: { name: 'skarmbilder-${{ matrix.test }}', path: skarmbilder }
       - name: Små bilder i loggen
         if: always()
         run: |

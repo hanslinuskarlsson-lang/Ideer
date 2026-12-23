@@ -6,15 +6,11 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import android.text.InputFilter
-import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Button
-import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
@@ -37,7 +33,7 @@ class AppvalActivity : Activity() {
         val apparna = appar()
 
         namn = text(36f, R.color.black).apply {
-            setOnClickListener { dopOm() }
+            setOnClickListener { fragaNamn(this@AppvalActivity, minne) { uppdatera() } }
         }
         status = text(16f, R.color.blek)
         serKnapp = knapp("Tillåt användningsåtkomst") { Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS) }
@@ -125,28 +121,6 @@ class AppvalActivity : Activity() {
                 }
                 uppdatera()
                 ruta.dismiss()
-            }
-            .show()
-    }
-
-    private fun dopOm() {
-        val falt = EditText(this).apply {
-            setText(minne.kompis)
-            setSelectAllOnFocus(true)
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
-            filters = arrayOf(InputFilter.LengthFilter(16))
-        }
-        val ram = FrameLayout(this).apply {
-            setPadding(dp(20), dp(8), dp(20), 0)
-            addView(falt)
-        }
-        AlertDialog.Builder(this)
-            .setTitle("Vad ska ekorren heta?")
-            .setView(ram)
-            .setNegativeButton("Avbryt", null)
-            .setPositiveButton("Spara") { _, _ ->
-                falt.text.toString().trim().takeIf { it.isNotEmpty() }?.let { minne.kompis = it }
-                uppdatera()
             }
             .show()
     }

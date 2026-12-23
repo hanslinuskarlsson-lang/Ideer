@@ -23,7 +23,10 @@ class Minne(context: Context) {
 
     var kompis: String
         get() = p.getString("kompis", null) ?: "Korren"
-        set(v) = p.edit().putString("kompis", v).apply()
+        set(v) {
+            val rent = v.trim().take(MAX_NAMN)
+            if (rent.isNotEmpty()) p.edit().putString("kompis", rent).apply()
+        }
 
     /** Nötter i förrådet, från pauser och check-ins. De kan bara bli fler. */
     val notter: Int
@@ -41,6 +44,12 @@ class Minne(context: Context) {
         return n
     }
 
+    /** Från en importerad fil. Har man redan fler nötter behålls de. */
+    fun aterstall(antal: Int, namn: String) {
+        p.edit().putInt("notter", maxOf(notter, antal)).apply()
+        kompis = namn
+    }
+
     private fun avstattSjuDagar(): Int =
         (0L..6L).sumOf { p.getInt("avstatt:${LocalDate.now().minusDays(it)}:", 0) }
 
@@ -53,5 +62,9 @@ class Minne(context: Context) {
         p.all.keys.filter { it.contains(':') && it.split(':')[1] < aldst }.forEach { e.remove(it) }
         e.apply()
         return n
+    }
+
+    companion object {
+        const val MAX_NAMN = 16
     }
 }

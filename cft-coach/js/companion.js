@@ -18,3 +18,13 @@ export function companionHtml(esc, { nya = 0 } = {}) {
     <div class="notter" aria-hidden="true">${notter}</div>
     <p class="muted small center">${text}</p></div>`;
 }
+
+// Namn och nötter ligger i Android-appen, inte i coachens data. De följer med i exportfilen under `korren`.
+export const medKompis = (json) =>
+  JSON.stringify({ ...JSON.parse(json), korren: { notter: bro.notter(), namn: bro.namn() } }, null, 2);
+
+export function aterstallKompis(data) {
+  const { notter, namn } = data.korren ?? {};
+  delete data.korren;
+  if (Number.isInteger(notter) && notter >= 0 && notter < 1e6) bro.aterstall(notter, typeof namn === 'string' ? namn : '');
+}

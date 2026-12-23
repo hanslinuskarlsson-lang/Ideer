@@ -45,7 +45,8 @@ Stänger telefonen av appen i bakgrunden (vanligt på bl.a. Samsung och Xiaomi):
 ## Bygga
 ```
 cd snigel && gradle assembleDebug          # kräver Android SDK 35
-test/emulator.sh app/build/outputs/apk/debug/app-debug.apk
+test/emulator.sh app/build/outputs/apk/debug/app-debug.apk   # pausen
+test/coach.sh app/build/outputs/apk/debug/app-debug.apk
 ```
 `app/debug.keystore` är en vanlig debugnyckel med känt lösenord. Den ligger här för att uppdateringar ska kunna
 installeras ovanpå varandra. Repot är publikt, så installera bara APK:er du själv hämtat från Actions, och byt till en

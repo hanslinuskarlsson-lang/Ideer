@@ -120,6 +120,13 @@ class MainActivity : Activity() {
     private inner class Bro {
         @JavascriptInterface fun namn(): String = minne.kompis
         @JavascriptInterface fun notter(): Int = minne.notter
+        @JavascriptInterface fun aterstall(antal: Int, namn: String) = minne.aterstall(antal, namn)
+
+        @JavascriptInterface
+        fun bytNamn() = runOnUiThread {
+            fragaNamn(this@MainActivity, minne) { webb.evaluateJavascript("uppdatera()", null) }
+        }
+
         @JavascriptInterface fun nyaNotter(antal: Int): Int = minne.laggTillNotter(antal)
 
         @JavascriptInterface
