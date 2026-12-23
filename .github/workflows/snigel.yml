@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [emulator, coach]
+        test: [emulator, coach, omstart]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -33,10 +33,11 @@ class Vakt : Service() {
     /** Senast öppnade app. Pausen räknas inte, den ligger ovanpå appen. */
     private var framme: String? = null
     private var pausenOverst = false
-    private var lastTill = 0L
 
-    /** Appen kom fram bakom låsskärmen. Försök igen tills den är borta. */
-    private var vantar = false
+    /** Tid för den senaste appen som kom fram, för senaste läsningen och för senaste försöket att visa pausen. */
+    private var senast = 0L
+    private var last = 0L
+    private var visad = 0L
 
     /** Appen vars paus inte är avgjord än. Kommer den fram igen är det samma försök. */
     private var pausad: String? = null
@@ -64,7 +65,8 @@ class Vakt : Service() {
         super.onCreate()
         minne = Minne(this)
         logg = getSystemService(UsageStatsManager::class.java)
-        lastTill = System.currentTimeMillis()
+        last = System.currentTimeMillis()
+        senast = last
         startForeground(1, avisering())
         registerReceiver(skarm, IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
@@ -90,33 +92,40 @@ class Vakt : Service() {
     }
 
     private fun las() {
-        val handelser = logg.queryEvents(lastTill + 1, System.currentTimeMillis() + 1000) ?: return
+        val nu = System.currentTimeMillis()
+        // Loggen kan fyllas på i oordning, så läs om de senaste sekunderna och ta det som är nyast
+        val handelser = logg.queryEvents(maxOf(senast, last - 10_000), nu + 1000) ?: return
+        last = nu
         val e = UsageEvents.Event()
         var bytt = false
         while (handelser.getNextEvent(e)) {
-            lastTill = maxOf(lastTill, e.timeStamp)
-            if (e.eventType != UsageEvents.Event.ACTIVITY_RESUMED) continue
-            pausenOverst = e.packageName == packageName && e.className == PausActivity::class.java.name
-            if (!pausenOverst) {
+            if (e.eventType != UsageEvents.Event.ACTIVITY_RESUMED || e.timeStamp < senast) continue
+            val paus = e.packageName == packageName && e.className == PausActivity::class.java.name
+            if (e.timeStamp == senast && (if (paus) pausenOverst else e.packageName == framme)) continue
+            senast = e.timeStamp
+            pausenOverst = paus
+            if (!paus) {
                 framme = e.packageName
-                if (framme != pausad) pausad = null
                 bytt = true
+                if (framme != pausad) pausad = null
             }
         }
-        if (bytt || pausenOverst) vantar = false
-        if (pausenOverst) return
-        if (bytt || vantar) kolla(slut = false)
-        // Tiden tog slut medan appen var framme
-        else if (oppenTill[framme]?.let { it <= SystemClock.elapsedRealtime() } == true) kolla(slut = true)
+        if (!pausenOverst) kolla(bytt)
     }
 
-    private fun kolla(slut: Boolean) {
+    /** Körs vid varje läsning tills pausen syns, så att en missad start eller låsskärmen inte släpper förbi någon. */
+    private fun kolla(bytt: Boolean) {
         val paket = framme ?: return
         if (paket !in minne.valda) return
-        if ((oppenTill[paket] ?: 0) > SystemClock.elapsedRealtime()) return
-        vantar = getSystemService(KeyguardManager::class.java).isKeyguardLocked
-        if (vantar) return
-        oppenTill.remove(paket)
+        val nu = SystemClock.elapsedRealtime()
+        val till = oppenTill[paket]
+        if (till != null && till > nu) return
+        if (nu - visad < NYTT_FORSOK_MS && !bytt) return
+        if (getSystemService(KeyguardManager::class.java).isKeyguardLocked) return
+        // Tiden tog slut medan appen var framme
+        val slut = till != null && !bytt
+        if (!slut) oppenTill.remove(paket)
+        visad = nu
         startActivity(
             Intent(this, PausActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
@@ -144,6 +153,7 @@ class Vakt : Service() {
 
     companion object {
         private const val TAKT_MS = 400L
+        private const val NYTT_FORSOK_MS = 2000L
 
         var igang: Vakt? = null
             private set
