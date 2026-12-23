@@ -66,6 +66,7 @@ class PausActivity : Activity() {
 
     // Hemskärmen läggs fram först, så att appen under aldrig skymtar
     private fun gaHem() {
+        Vakt.igang?.avgjord()
         startActivity(
             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

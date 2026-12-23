@@ -156,9 +156,14 @@ class Vakt : Service() {
         pausad = paket
     }
 
-    fun oppna(paket: String, minuter: Int) {
+    /** Man har valt att låta bli eller öppna. Nästa gång är ett nytt försök. */
+    fun avgjord() {
         pausad = null
         slackt = null
+    }
+
+    fun oppna(paket: String, minuter: Int) {
+        avgjord()
         oppenTill[paket] = SystemClock.elapsedRealtime() + minuter * 60_000L
     }
 
