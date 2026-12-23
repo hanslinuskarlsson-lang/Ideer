@@ -44,7 +44,7 @@ class PausActivity : Activity() {
     private fun las(i: Intent, nytt: Boolean) {
         paket = i.getStringExtra(PAKET) ?: return finish()
         slut = i.getBooleanExtra(SLUT, false)
-        if (nytt && !slut) minne.nyttForsok(paket)
+        if (nytt && i.getBooleanExtra(NYTT, false)) minne.nyttForsok(paket)
     }
 
     // Lämnar man pausen är den över. Kommer appen fram igen visar Vakt en ny.
@@ -106,5 +106,6 @@ class PausActivity : Activity() {
     companion object {
         const val PAKET = "paket"
         const val SLUT = "slut"
+        const val NYTT = "nytt"
     }
 }

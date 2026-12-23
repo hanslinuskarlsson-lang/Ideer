@@ -38,6 +38,9 @@ class Vakt : Service() {
     /** Appen kom fram bakom låsskärmen. Försök igen tills den är borta. */
     private var vantar = false
 
+    /** Appen vars paus inte är avgjord än. Kommer den fram igen är det samma försök. */
+    private var pausad: String? = null
+
     /** App -> när den öppnade tiden tar slut (elapsedRealtime). */
     private val oppenTill = HashMap<String, Long>()
 
@@ -96,6 +99,7 @@ class Vakt : Service() {
             pausenOverst = e.packageName == packageName && e.className == PausActivity::class.java.name
             if (!pausenOverst) {
                 framme = e.packageName
+                if (framme != pausad) pausad = null
                 bytt = true
             }
         }
@@ -118,10 +122,13 @@ class Vakt : Service() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
                 .putExtra(PausActivity.PAKET, paket)
                 .putExtra(PausActivity.SLUT, slut)
+                .putExtra(PausActivity.NYTT, !slut && paket != pausad)
         )
+        pausad = paket
     }
 
     fun oppna(paket: String, minuter: Int) {
+        pausad = null
         oppenTill[paket] = SystemClock.elapsedRealtime() + minuter * 60_000L
     }
 

@@ -43,7 +43,16 @@ FIL=$(adb shell 'ls /sdcard/Download/ | grep cft-coach' | tr -d '\r' | head -1)
 [ -n "$FIL" ] && adb exec-out cat "/sdcard/Download/$FIL" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["korren"]=={"notter":3,"namn":"Nisse"} and len(d["checkins"])==1'
 ok $? "exporten innehåller check-in, nötter och namn ($FIL)"
 
-adb uninstall se.snigel >/dev/null; adb install "$APK" >/dev/null; start
+adb uninstall se.snigel >/dev/null; adb install "$APK" >/dev/null; adb logcat -c; start
+sleep 5
+if ! finns 'Inställningar'; then
+  echo 'DIAG startsidan ritas inte'
+  P=$(adb shell pidof se.snigel | tr -d '\r'); echo "DIAG pid $P"
+  adb shell ps -A | grep -iE 'snigel|webview' | sed 's/^/DIAG /'
+  adb shell su 0 debuggerd -b $P 2>&1 | grep -A28 '"se.snigel"' | sed 's/^/DIAG /'
+  adb shell dumpsys activity activities | grep -E 'topResumed|snigel' | head -12 | sed 's/^/DIAG /'
+  adb logcat -d | grep -iE 'snigel|webview|chromium|ANR|cr_' | tail -60 | sed 's/^/DIAG /'
+fi
 adb shell input swipe 500 1800 500 600; tryck 'Inställningar'; tryck 'Importera'; sleep 3; bild 5-import
 tryck "${FIL//./\\.}.*"; sleep 3; bild 6-aterstalld
 finns 'Ni har 3 nötter i förrådet\.' && finns 'Nisse' && finns 'Du har checkat in idag.*'
