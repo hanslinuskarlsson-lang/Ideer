@@ -2,9 +2,10 @@ import { EXERCISES, SYSTEMS, FEELING_WORDS, BREATH_PATTERNS } from './library.js
 import * as store from './store.js';
 import { chooseExercise, chooseQuestion } from './planner.js';
 import * as ai from './ai.js';
+import { bro, companionHtml, NOTTER_PER_CHECKIN } from './companion.js';
 import { plantSvg, plantDays, milestoneFor, nextMilestone } from './plant.js';
 
-const APP_VERSION = '0.3.0';
+const APP_VERSION = '0.3.1';
 let state = store.load();
 const app = document.getElementById('app');
 
@@ -22,6 +23,7 @@ function setState(fn) {
 }
 
 function refreshInBackground(opts) {
+  if (bro) return; // Korren har ingen internetåtkomst
   ai.maybeRefresh(() => state, setState, opts);
 }
 
@@ -125,7 +127,8 @@ function plantCaption(days) {
   return next ? `${base} · något nytt vid ${next}` : base;
 }
 
-function plantCardHtml({ grow = false, days = plantDays(state.checkins) } = {}) {
+function plantCardHtml({ grow = false, days = plantDays(state.checkins), nya = 0 } = {}) {
+  if (bro) return companionHtml(esc, { nya });
   return `<div class="plant-card">${plantSvg(days, { grow })}<p class="muted small center">${esc(plantCaption(days))}</p></div>`;
 }
 
@@ -147,10 +150,11 @@ function renderHome() {
   const doneToday = state.checkins.some((c) => c.date === store.dateKey());
   app.innerHTML = `
     <section class="screen">
-      <h1>Medkänsla, dagligen</h1>
+      <h1>${bro ? esc(bro.namn()) : 'Medkänsla, dagligen'}</h1>
       <p class="lead">${esc(greeting())}</p>
       ${plantCardHtml()}
       ${weekHtml()}
+      ${bro && !bro.pauserRedo() ? '<button class="secondary" data-act="apps">Välj appar som ska få en paus</button>' : ''}
       <div id="focus-slot">${focusCardHtml()}</div>
       ${doneToday
         ? `<p class="center ok">Du har checkat in idag ✓</p>
@@ -162,7 +166,7 @@ function renderHome() {
         <a href="#" data-act="settings">Inställningar</a>
         <a href="#" data-act="support">Behöver du stöd nu?</a>
       </nav>
-      <p class="muted small center version">v${APP_VERSION}</p>
+      ${bro ? '' : `<p class="muted small center version">v${APP_VERSION}</p>`}
     </section>`;
   refreshInBackground();
 }
@@ -439,19 +443,20 @@ function finishCheckin(answer) {
   state.checkins.push(entry);
   persist();
   const daysAfter = plantDays(state.checkins);
+  bro?.nyaNotter(NOTTER_PER_CHECKIN);
   renderDone(needsSupport(entry.answer) || needsSupport(entry.word), daysAfter > daysBefore ? daysAfter : null);
   refreshInBackground();
 }
 
 function renderDone(showSupport, newDay) {
   const line = DONE_LINES[state.checkins.length % DONE_LINES.length];
-  const milestone = newDay ? milestoneFor(newDay) : null;
+  const milestone = newDay && !bro ? milestoneFor(newDay) : null;
   app.innerHTML = `
     <section class="screen">
       <h1 class="center">Klart</h1>
       <p class="lead center">${esc(line)}</p>
       ${showSupport ? SUPPORT_HTML : ''}
-      ${plantCardHtml({ grow: !!newDay })}
+      ${plantCardHtml({ grow: !!newDay, nya: NOTTER_PER_CHECKIN })}
       ${milestone ? `<p class="center milestone">${esc(milestone)}</p>` : ''}
       ${weekHtml()}
       <button class="primary" data-act="home">Till start</button>
@@ -502,12 +507,14 @@ function renderSettings() {
   app.innerHTML = `
     <section class="screen">
       <h2>Inställningar</h2>
+      ${bro ? `<button class="primary" data-act="apps">Appar och tider</button>
+      <p class="muted small">Välj vilka appar som får en paus och hur länge var och en får vara öppen. Där byter du också namn på ${esc(bro.namn())}.</p>` : ''}
       <label class="field">Veckorytm (dagar per vecka)
         <select id="goal">
           ${[2, 3, 4, 5, 6, 7].map((n) => `<option ${n === state.settings.weeklyGoal ? 'selected' : ''}>${n}</option>`).join('')}
         </select>
       </label>
-      <h3>AI-anpassning</h3>
+      ${bro ? '' : `<h3>AI-anpassning</h3>
       <p class="muted small">När appen öppnas skickas ibland en sammanfattning av dina senaste check-ins (läge, ord, övning, feedback) till Gemini, som föreslår vad du ska fokusera på. Det sker i bakgrunden och appen fungerar likadant utan.</p>
       <label class="field">Aktivera <input type="checkbox" id="aiEnabled" ${st.aiEnabled ? 'checked' : ''}></label>
       <label class="stack">Gemini API-nyckel
@@ -520,7 +527,7 @@ function renderSettings() {
       <p class="muted small">Nyckeln sparas bara på den här enheten och följer inte med i exporten.</p>
       <p class="small" id="ai-status">${esc(aiStatusText())}</p>
       <button class="secondary" id="aiNow">Uppdatera plan nu</button>
-      ${state.plan ? '<button class="secondary" id="aiClear">Rensa AI-plan</button>' : ''}
+      ${state.plan ? '<button class="secondary" id="aiClear">Rensa AI-plan</button>' : ''}`}
       <h3>Din data</h3>
       <p class="muted small">Allt sparas bara på den här enheten. Exportera ibland som säkerhetskopia.</p>
       <button class="secondary" data-act="export">Exportera (JSON)</button>
@@ -528,7 +535,7 @@ function renderSettings() {
       <button class="danger" data-act="reset">Radera all data</button>
       <h3>Om appen</h3>
       <p class="muted small">Övningarna bygger på idéer från compassion focused therapy (CFT). Appen är ett stöd för daglig träning, inte en ersättning för behandling.</p>
-      <p class="muted small">Växten: i CFT liknas arbetet med sinnet ibland vid trädgårdsskötsel – man väljer vad man vill odla och tar hand om det, utan att skuldbelägga sig för ogräset. Växten växer med antalet dagar du checkat in och vissnar aldrig.</p>
+      ${bro ? '' : `<p class="muted small">Växten: i CFT liknas arbetet med sinnet ibland vid trädgårdsskötsel – man väljer vad man vill odla och tar hand om det, utan att skuldbelägga sig för ogräset. Växten växer med antalet dagar du checkat in och vissnar aldrig.</p>`}
       <a href="#" class="back" data-act="home">Tillbaka</a>
     </section>`;
   document.getElementById('goal').onchange = (e) => {
@@ -542,6 +549,7 @@ function renderSettings() {
       after?.();
     };
   };
+  if (!bro) {
   bindSetting('aiEnabled', 'aiEnabled', 'checked');
   bindSetting('geminiKey', 'geminiKey');
   bindSetting('geminiModel', 'geminiModel');
@@ -554,6 +562,7 @@ function renderSettings() {
   };
   const clearBtn = document.getElementById('aiClear');
   if (clearBtn) clearBtn.onclick = () => { state.plan = null; persist(); renderSettings(); };
+  }
   document.getElementById('importfile').onchange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -607,7 +616,9 @@ app.addEventListener('click', (e) => {
     case 'settings': return renderSettings();
     case 'support': return renderSupport();
     case 'breathe': return renderBreatheSetup();
+    case 'apps': return bro.appval();
     case 'export': {
+      if (bro) return bro.exportera(`cft-coach-${store.dateKey()}.json`, store.exportJson(state));
       const blob = new Blob([store.exportJson(state)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -627,6 +638,10 @@ app.addEventListener('click', (e) => {
 
 renderHome();
 
-if ('serviceWorker' in navigator) {
+// Androids bakåtknapp och återkomst från appvalet
+window.tillbaka = () => { if (view === 'home') return false; renderHome(); return true; };
+window.uppdatera = () => { if (view === 'home') renderHome(); };
+
+if (!bro && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }

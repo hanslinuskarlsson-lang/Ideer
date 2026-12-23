@@ -20,6 +20,8 @@ android {
         keyAlias = "androiddebugkey"
         keyPassword = "android"
     }
+    // Coachen är samma filer som webbversionen
+    sourceSets["main"].assets.srcDirs("src/main/assets", "../../cft-coach")
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

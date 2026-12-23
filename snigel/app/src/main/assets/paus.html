@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<title>Kotte pausskärm</title>
+<title>Korren pausskärm</title>
 <meta name="claude:search" content="Prototyp av en pausskärm som visas innan man öppnar en distraherande app. Man trycker på en app i en textbaserad hemskärm, andas en stund med en tecknad ekorre och väljer att låta bli eller öppna i några minuter. Den som låter bli får dagens citat, och ekorren gömmer en nöt. Papper och bläck med rostrött. Liknar one sec, minimalist phone, Finch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -28,7 +28,7 @@ button:focus-visible{outline:2px solid var(--black);outline-offset:3px}
 #mark{position:relative;width:100%;border-bottom:1.5px solid var(--linje);text-align:center}
 #spar{position:absolute;left:0;bottom:-2.5px;height:3.5px;width:100%;background:var(--black);border-radius:2px;transform:scaleX(0);transform-origin:left}
 #ekorre{display:block;width:min(66%,34vh);margin:0 auto -1px;overflow:visible}
-#ekorre g{transform-origin:70px 128px}
+#ekorre>g{transform-origin:70px 128px}
 #vaken,#sover{transition:opacity .5s,transform .7s cubic-bezier(.4,0,.2,1)}
 #sover{opacity:0;transform:scale(.92,1.25)}
 .vilar #vaken{opacity:0;transform:scale(1.1,.6)}
@@ -94,15 +94,17 @@ button:focus-visible{outline:2px solid var(--black);outline-offset:3px}
 <path fill="var(--pals2)" d="M78 128C78 122 84 120 92 120C102 120 109 123 109 128Z"/>
 <path fill="#8a6a3c" d="M108 82C107 92 112 98 117 100C122 97 126 91 125 82Z"/><path fill="#5d4526" d="M105 83C105 75 111 73 116 73C122 73 128 76 128 83Z"/><path stroke="#5d4526" stroke-width="2.4" stroke-linecap="round" d="M116.5 73L118 69"/>
 <path fill="none" stroke="var(--pals2)" stroke-width="7" stroke-linecap="round" d="M88 83C95 90 102 92 110 90"/></g>
-<g id="sover"><path fill="var(--pals)" d="M20 128C12 98 36 76 68 76C102 76 124 98 122 128Z"/>
-<path fill="var(--pals2)" d="M93 92C94 82 99 76 105 73C108 80 108 88 104 95Z"/>
-<path fill="var(--pals)" stroke="var(--pals2)" stroke-width="1.6" d="M72 110C71 96 84 88 98 91C110 94 119 104 120 111C120 119 110 124 98 125C84 126 73 121 72 110Z"/>
-<path fill="var(--pals)" stroke="var(--pals2)" stroke-width="1.6" d="M79 97C73 87 74 78 78 72C86 77 91 86 91 93Z"/>
-<path fill="var(--mage)" d="M119 107C122 114 114 123 99 124C98 116 107 109 119 107Z"/>
-<path fill="none" stroke="#1b1512" stroke-width="2.4" stroke-linecap="round" d="M96 106C98 109 102 109 104 106"/>
-<circle fill="#1b1512" cx="119.5" cy="110" r="2.6"/>
-<path fill="var(--pals2)" d="M18 118C4 100 2 78 14 66C12 78 18 84 28 84C36 85 42 90 48 94C64 104 72 118 92 118C106 118 116 121 126 119C131 126 122 130 104 130L34 130C24 130 20 126 18 118Z"/>
-<path fill="none" stroke="var(--pals)" stroke-width="3.5" stroke-linecap="round" d="M31 108C38 102 46 108 54 114C68 122 86 125 104 124"/></g>
+<g id="sover"><path fill="var(--pals)" d="M46 128C34 96 56 70 82 72C108 74 120 100 112 128Z"/>
+<path fill="var(--mage)" d="M92 100C106 98 114 112 111 128L90 128C96 118 96 108 92 100Z"/>
+<g transform="translate(2 41) rotate(14 98 53)"><path fill="var(--pals2)" d="M97 40C95 29 98 21 103 15C108 22 110 32 107 41Z"/>
+<path fill="var(--pals)" stroke="var(--pals2)" stroke-width="1.6" d="M77 57C76 41 90 33 103 37C114 40 122 49 123 56C123 64 113 69 102 70C88 72 78 67 77 57Z"/>
+<path fill="var(--mage)" d="M122 57C122 64 113 69 103 70C101 63 111 57 122 57Z"/>
+<path fill="var(--pals)" d="M83 42C78 30 80 20 85 13C92 20 97 30 96 39Z"/>
+<circle fill="#1b1512" cx="122.5" cy="55" r="2.6"/><path fill="none" stroke="#1b1512" stroke-width="2.6" stroke-linecap="round" d="M99 51C101 54.5 106 54.5 108 51"/></g>
+<path fill="var(--pals)" stroke="var(--pals2)" stroke-width="1.6" d="M56 128C50 113 58 101 70 101C83 101 90 114 85 128Z"/>
+<path fill="var(--pals2)" d="M72 128C72 122 78 120 86 120C96 120 102 123 102 128Z"/>
+<path fill="var(--pals2)" d="M62 128C24 132 2 106 10 74C18 42 54 24 88 32C112 38 122 54 114 68C104 54 84 52 70 62C52 75 48 100 64 114Z"/>
+<path fill="none" stroke="var(--pals)" stroke-width="3.5" stroke-linecap="round" d="M46 116C28 106 22 88 32 70C42 53 66 44 90 47"/></g>
     </svg>
   </div></div>
   <p id="not2" hidden></p>
@@ -234,7 +236,7 @@ if (window.Kompis) {
 } else {
   // Prototypen: låtsad hemskärm och låtsad app
   const APPAR = ['Telefon','Meddelanden','Karta','Instagram','YouTube','Reddit'];
-  const PAUS = new Set(['Instagram','YouTube','Reddit']), TIDER = [1,2,3,5,10,15,20,30,45,60], NYCKEL = 'kotte-prototyp';
+  const PAUS = new Set(['Instagram','YouTube','Reddit']), TIDER = [1,2,3,5,10,15,20,30,45,60], NYCKEL = 'korren-prototyp';
   const idag = () => new Date().toLocaleDateString('sv-SE');
   const TOM = () => ({dag: idag(), forsok: {}, avstatt: 0, notter: 0, minuter: {Instagram: 3, YouTube: 15, Reddit: 5}});
   let d = TOM();
@@ -248,7 +250,7 @@ if (window.Kompis) {
     $('datum').textContent = new Date().toLocaleDateString('sv-SE', {weekday:'long', day:'numeric', month:'long'});
     const n = d.notter;
     $('not').textContent = typeof not === 'string' ? not
-      : n ? 'Du och Kotte har ' + n + (n === 1 ? ' nöt' : ' nötter') + ' i förrådet.' : 'Hej! Jag heter Kotte.';
+      : n ? 'Du och Korren har ' + n + (n === 1 ? ' nöt' : ' nötter') + ' i förrådet.' : 'Hej! Jag heter Korren.';
     visa('hem');
   };
   const tick = (namn) => {
@@ -269,7 +271,7 @@ if (window.Kompis) {
     nyDag();
     if (!slut) d.forsok[namn] = (d.forsok[namn] || 0) + 1;
     spara();
-    pausa({app: namn, namn: 'Kotte', forsok: d.forsok[namn] || 1, slut, minuter: d.minuter[namn]}, {
+    pausa({app: namn, namn: 'Korren', forsok: d.forsok[namn] || 1, slut, minuter: d.minuter[namn]}, {
       avsta: () => { if (!slut) { d.avstatt++; d.notter++; } spara(); return {idag: d.avstatt, notter: d.notter}; },
       oppna: () => korApp(namn),
       hem

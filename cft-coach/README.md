@@ -46,6 +46,10 @@ Den får blad, knopp vid 21 dagar och blommor från 30 dagar. Den vissnar aldrig
 Klar-skärmen visar det nya tillskottet och en kort rad vid milstolpar. Bilden lånar CFT:s egen
 trädgårdsmetafor: man väljer vad man vill odla och tar hand om det.
 
+## Korren (`js/companion.js`)
+Samma filer används som startsida i Android-appen i `snigel/`. Där finns `window.Korren`, och då ersätts växten av
+ekorren och nötförrådet. På webben ändras inget.
+
 ## AI-anpassning (v0.2, `js/ai.js`)
 Aktiveras under Inställningar med en egen Gemini-nyckel (aistudio.google.com).
 - Körs **i bakgrunden när appen öppnas eller efter en check-in** – ingen schemaläggning behövs.

@@ -1,11 +1,15 @@
-# Kotte (tidigare Snigel)
+# Korren (tidigare Snigel)
 
-En paus innan distraherande appar öppnas. En ekorre andas med dig medan du väntar. Låter du bli rullar den ihop
-sig, gömmer en nöt i förrådet och säger dagens citat. Den blir aldrig ledsen och nötterna kan bara bli fler.
+Ekorren Korren är en liten kompis med två sidor:
+- **Startsidan** är CFT-coachen från `cft-coach/`: check-in, övningar, andning och historik. En check-in ger tre nötter.
+- **Pausen** visas innan distraherande appar öppnas. Korren andas med dig medan du väntar. Låter du bli får du dagens
+  citat och en nöt till förrådet. Appar och tider väljs under Inställningar → Appar och tider.
+
+Korren blir aldrig ledsen och nötterna kan bara bli fler.
 
 Mappen, paketnamnet `se.snigel` och signeringsnyckeln heter som förut, så att appen kan uppdateras ovanpå den gamla.
 
-## Så fungerar det
+## Så fungerar pausen
 1. Du väljer en till tre appar och hur länge var och en får vara öppen åt gången (1–60 min).
 2. När en av dem öppnas visas pausen. **Låt bli** går alltid att trycka på, **Öppna** först efter väntan.
 3. Väntan är 6 s de två första gångerna per dag och app, sedan 2 s längre per gång, högst 15 s.
@@ -18,14 +22,17 @@ Mappen, paketnamnet `se.snigel` och signeringsnyckeln heter som förut, så att 
   visar den en låtsad hemskärm att prova från.
 - `Vakt.kt` – tjänst som läser Androids användningslogg och märker vilken app som är framme.
 - `PausActivity.kt` – visar `paus.html` och kopplar knapparna.
-- `MainActivity.kt` – inställningar. `Minne.kt` – det som sparas.
+- `MainActivity.kt` – startsidan. Visar filerna i `cft-coach/`, som läggs in i APK:n vid bygget. `js/companion.js` där
+  byter växten mot ekorren, och `assets/korren.css` byter utseende. Webbversionen har kvar växten.
+  AI-anpassningen är avstängd här, eftersom appen saknar internet.
+- `AppvalActivity.kt` – appar, tider och namn. `Minne.kt` – det som sparas.
 
 Appen läser inte skärmens innehåll och har ingen internetbehörighet. Allt sparas på telefonen.
 
 ## Installera (Android 10 eller senare)
-1. Hämta `snigel-apk` från senaste körningen av **Kotte (Android)** under Actions, packa upp och öppna APK:n på telefonen.
-2. Öppna Kotte och ge de två tillstånden: **användningsåtkomst** och **visning över andra appar**.
-3. Säger Android att en inställning är begränsad: Inställningar → Appar → Kotte → ⋮ →
+1. Hämta `snigel-apk` från senaste körningen av **Korren (Android)** under Actions, packa upp och öppna APK:n på telefonen.
+2. Öppna Korren → **Välj appar som ska få en paus** och ge de två tillstånden: **användningsåtkomst** och **visning över andra appar**.
+3. Säger Android att en inställning är begränsad: Inställningar → Appar → Korren → ⋮ →
    **Tillåt begränsade inställningar**, och gör om steg 2.
 4. Välj appar och tider.
 

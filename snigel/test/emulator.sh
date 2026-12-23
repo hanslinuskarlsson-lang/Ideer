@@ -21,11 +21,12 @@ adb shell "run-as se.snigel sh -c 'mkdir -p shared_prefs && cat > shared_prefs/s
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map><int name="minuter_$APP" value="1" /><set name="valda"><string>$APP</string></set></map>
 XML
-adb shell am start -n se.snigel/.MainActivity >/dev/null; sleep 4; bild 0a-forsta-start
+adb shell am start -n se.snigel/.MainActivity >/dev/null; sleep 9; bild 0a-start
+adb shell am start -n se.snigel/.AppvalActivity >/dev/null; sleep 3; bild 0b-tillstand
 adb shell appops set se.snigel GET_USAGE_STATS allow
 adb shell appops set se.snigel SYSTEM_ALERT_WINDOW allow
 adb shell input keyevent HOME; sleep 1
-adb shell am start -n se.snigel/.MainActivity >/dev/null; sleep 12; bild 0b-installningar
+adb shell am start -n se.snigel/.AppvalActivity >/dev/null; sleep 10; bild 0c-appval
 adb shell input keyevent HOME; sleep 2
 
 starta; vanta 'se.snigel/.PausActivity' 15 'pausen visas när appen öppnas'
@@ -62,6 +63,9 @@ starta; vanta 'PausActivity' 10 'tredje pausen visas'; sleep 1; tryck 120; sleep
 adb shell run-as se.snigel cat shared_prefs/snigel.xml | tee "$UT/minne.xml"
 grep -q 'name="notter" value="1"' "$UT/minne.xml" && echo 'OK   Låt bli ger en nöt' || { echo 'FEL  Låt bli ger en nöt'; FEL=1; }
 
+adb shell am start -n se.snigel/.MainActivity >/dev/null; sleep 5; bild 7-start-med-not
+adb shell input keyevent BACK; sleep 2
+framme | grep -q snigel && { echo 'FEL  bakåt stänger startsidan'; FEL=1; } || echo 'OK   bakåt stänger startsidan'
 adb install -r "$APK" >/dev/null; sleep 4; adb shell input keyevent HOME; sleep 1
 starta; vanta 'PausActivity' 10 'pausen fungerar efter uppdatering utan att appen öppnats'
 adb shell input keyevent BACK; sleep 1
