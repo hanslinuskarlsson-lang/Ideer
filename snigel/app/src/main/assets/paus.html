@@ -130,8 +130,9 @@ button:focus-visible{outline:2px solid var(--black);outline-offset:3px}
 const $ = id => document.getElementById(id);
 const ORDNING = ['Första','Andra','Tredje','Fjärde','Femte','Sjätte','Sjunde','Åttonde','Nionde','Tionde'];
 
-// Väntetid i sekunder: 6 de två första gångerna, sedan 2 till per försök, högst 15. Börjar om varje dag.
-const vantetid = forsok => Math.min(15, 6 + 2 * Math.max(0, forsok - 2));
+// Väntetid i sekunder: 6 de två första öppningarna, sedan 2 till per öppning, högst 15. Börjar om varje dag.
+// Att låta bli gör aldrig väntan längre.
+const vantetid = oppnat => Math.min(15, 6 + 2 * Math.max(0, oppnat - 1));
 
 const visa = id => ['hem','paus','app'].forEach(x => $(x).hidden = x !== id);
 
@@ -170,9 +171,9 @@ const mjuk = x => (1 - Math.cos(Math.PI * x)) / 2;
 const stilla = matchMedia('(prefers-reduced-motion:reduce)');
 let varv = 0;
 
-// lage: {app, namn, forsok, slut, minuter}. bro: vad knapparna gör. avsta() ger {idag, notter}.
+// lage: {app, namn, forsok, oppnat, slut, minuter}. bro: vad knapparna gör. avsta() ger {idag, notter}.
 function pausa(lage, bro) {
-  const mitt = ++varv, vanta = vantetid(lage.forsok) * 1000, p = $('paus');
+  const mitt = ++varv, vanta = vantetid(lage.oppnat) * 1000, p = $('paus');
   let gatt = 0, sist = null, klar = false;
   p.className = '';
   $('citat').hidden = $('kalla').hidden = $('not2').hidden = true;
@@ -238,11 +239,11 @@ if (window.Kompis) {
   const APPAR = ['Telefon','Meddelanden','Karta','Instagram','YouTube','Reddit'];
   const PAUS = new Set(['Instagram','YouTube','Reddit']), TIDER = [1,2,3,5,10,15,20,30,45,60], NYCKEL = 'korren-prototyp';
   const idag = () => new Date().toLocaleDateString('sv-SE');
-  const TOM = () => ({dag: idag(), forsok: {}, avstatt: 0, notter: 0, minuter: {Instagram: 3, YouTube: 15, Reddit: 5}});
+  const TOM = () => ({dag: idag(), forsok: {}, oppnat: {}, avstatt: 0, notter: 0, minuter: {Instagram: 3, YouTube: 15, Reddit: 5}});
   let d = TOM();
   try { d = {...d, ...JSON.parse(localStorage.getItem(NYCKEL) || '{}')}; } catch {}
   const spara = () => { try { localStorage.setItem(NYCKEL, JSON.stringify(d)); } catch {} };
-  const nyDag = () => { if (d.dag !== idag()) { d.dag = idag(); d.forsok = {}; d.avstatt = 0; } };
+  const nyDag = () => { if (d.dag !== idag()) { d.dag = idag(); d.forsok = {}; d.oppnat = {}; d.avstatt = 0; } };
   let klocka, slutar = 0;
 
   const hem = not => {
@@ -271,9 +272,9 @@ if (window.Kompis) {
     nyDag();
     if (!slut) d.forsok[namn] = (d.forsok[namn] || 0) + 1;
     spara();
-    pausa({app: namn, namn: 'Korren', forsok: d.forsok[namn] || 1, slut, minuter: d.minuter[namn]}, {
+    pausa({app: namn, namn: 'Korren', forsok: d.forsok[namn] || 1, oppnat: d.oppnat[namn] || 0, slut, minuter: d.minuter[namn]}, {
       avsta: () => { if (!slut) { d.avstatt++; d.notter++; } spara(); return {idag: d.avstatt, notter: d.notter}; },
-      oppna: () => korApp(namn),
+      oppna: () => { if (!slut) { d.oppnat[namn] = (d.oppnat[namn] || 0) + 1; spara(); } korApp(namn); },
       hem
     });
   };

@@ -21,6 +21,11 @@ class Minne(context: Context) {
 
     fun forsokIdag(paket: String): Int = p.getInt("forsok:${LocalDate.now()}:$paket", 0)
 
+    /** Räknar att man valde att öppna. Bara det gör väntan längre, inte att man låter bli. */
+    fun oppnade(paket: String): Int = oka("oppnat", paket)
+
+    fun oppnatIdag(paket: String): Int = p.getInt("oppnat:${LocalDate.now()}:$paket", 0)
+
     var kompis: String
         get() = p.getString("kompis", null) ?: "Korren"
         set(v) {

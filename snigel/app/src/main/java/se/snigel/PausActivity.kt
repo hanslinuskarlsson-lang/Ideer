@@ -88,6 +88,7 @@ class PausActivity : Activity() {
             .put("app", appnamn())
             .put("namn", minne.kompis)
             .put("forsok", maxOf(1, minne.forsokIdag(paket)))
+            .put("oppnat", minne.oppnatIdag(paket))
             .put("slut", slut)
             .put("minuter", minne.minuter(paket))
             .toString()
@@ -100,6 +101,7 @@ class PausActivity : Activity() {
 
         @JavascriptInterface
         fun oppna() = runOnUiThread {
+            if (!slut) minne.oppnade(paket)
             Vakt.igang?.oppna(paket, minne.minuter(paket))
             finishAndRemoveTask()
         }
