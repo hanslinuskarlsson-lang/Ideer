@@ -5,7 +5,7 @@ import * as ai from './ai.js';
 import { bro, companionHtml, medKompis, aterstallKompis, NOTTER_PER_CHECKIN } from './companion.js';
 import { plantSvg, plantDays, milestoneFor, nextMilestone } from './plant.js';
 
-const APP_VERSION = '0.3.2';
+const APP_VERSION = '0.3.3';
 let state = store.load();
 const app = document.getElementById('app');
 
@@ -233,7 +233,7 @@ function renderExerciseRun() {
 }
 
 // Visuell andningsguide: en cirkel som växer på inandning och krymper på utandning,
-// en yttre ring som visar hur stor den blir, och sekunder kvar i fasen.
+// och en yttre ring som visar hur stor den blir. Inga siffror: cirkeln visar takten och stapeln hur långt man kommit.
 function mountBreath(root, {
   inhale, exhale, holdIn = 0, holdOut = 0, duration,
   inLabel = 'Andas in', outLabel = 'Andas ut', holdInLabel = 'Håll', holdOutLabel = 'Vila', onEnd,
@@ -242,16 +242,13 @@ function mountBreath(root, {
     <div class="breath-wrap" id="bwrap">
       <div class="breath-ring"></div>
       <div class="breath" id="circle"></div>
-      <div class="breath-center"><div class="breath-label" id="blabel"></div><div class="breath-count" id="bcount"></div></div>
+      <div class="breath-center"><div class="breath-label" id="blabel"></div></div>
     </div>
-    <div class="progress"><div class="bar" id="bar"></div></div>
-    <p class="muted small center" id="bleft"></p>`;
+    <div class="progress"><div class="bar" id="bar"></div></div>`;
   const wrap = root.querySelector('#bwrap');
   const circle = root.querySelector('#circle');
   const label = root.querySelector('#blabel');
-  const count = root.querySelector('#bcount');
   const bar = root.querySelector('#bar');
-  const left = root.querySelector('#bleft');
 
   // Faser i en cykel: in → (håll) → ut → (vila)
   const phases = [
@@ -275,9 +272,7 @@ function mountBreath(root, {
       circle.style.transitionDuration = '1.5s';
       circle.classList.remove('expand');
       label.textContent = 'Klart';
-      count.textContent = '';
       bar.style.width = '100%';
-      left.textContent = '';
       onEnd?.();
       return;
     }
@@ -294,11 +289,7 @@ function mountBreath(root, {
       wrap.classList.toggle('holding', !!phase.hold);
       label.textContent = phase.label;
     }
-    // Går hela vägen till 0 inom fasens tid: 4 och 0 visas en halv sekund var, siffrorna emellan en hel
-    count.textContent = Math.max(0, Math.round(phase.dur - pos));
     bar.style.width = `${(t / total) * 100}%`;
-    const rem = Math.ceil(total - t);
-    left.textContent = rem >= 60 ? `${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')} kvar` : `${rem} s kvar`;
   };
   tick();
   timer = setInterval(tick, 50);
