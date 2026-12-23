@@ -5,7 +5,7 @@ import * as ai from './ai.js';
 import { bro, companionHtml, medKompis, aterstallKompis, NOTTER_PER_CHECKIN } from './companion.js';
 import { plantSvg, plantDays, milestoneFor, nextMilestone } from './plant.js';
 
-const APP_VERSION = '0.3.1';
+const APP_VERSION = '0.3.2';
 let state = store.load();
 const app = document.getElementById('app');
 
@@ -294,13 +294,14 @@ function mountBreath(root, {
       wrap.classList.toggle('holding', !!phase.hold);
       label.textContent = phase.label;
     }
-    count.textContent = Math.ceil(phase.dur - pos);
+    // Går hela vägen till 0 inom fasens tid: 4 och 0 visas en halv sekund var, siffrorna emellan en hel
+    count.textContent = Math.max(0, Math.round(phase.dur - pos));
     bar.style.width = `${(t / total) * 100}%`;
     const rem = Math.ceil(total - t);
     left.textContent = rem >= 60 ? `${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')} kvar` : `${rem} s kvar`;
   };
   tick();
-  timer = setInterval(tick, 200);
+  timer = setInterval(tick, 50);
 }
 
 const patternText = (p) =>
