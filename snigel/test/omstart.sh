@@ -2,26 +2,32 @@
 # Installerar om och startar appen flera gånger: startsidan ska ritas varje gång.
 set -u
 APK=$1; UT=${2:-skarmbilder}; mkdir -p "$UT"; FEL=0
-adb install -r "$APK" >/dev/null || exit 1
-for i in 1 2 3 4 5 6 7 8; do
-  adb uninstall se.snigel >/dev/null; adb install "$APK" >/dev/null; adb logcat -c
-  T=$SECONDS; adb shell am start -W -n se.snigel/.MainActivity 2>&1 | grep -E 'Status|TotalTime' | tr '\r\n' '  '; echo
+steg() { local t=$1 vad=$2; shift 2; timeout "$t" "$@"; local r=$?; [ $r = 124 ] && echo "FEL  $vad hängde sig i $t s"; return $r; }
+timeout 60 adb root; timeout 60 adb wait-for-device; sleep 2
+for i in $(seq 10); do
+  timeout 40 adb uninstall se.snigel >/dev/null 2>&1
+  steg 60 "installation $i" adb install "$APK" >/dev/null || { FEL=1; break; }
+  timeout 10 adb logcat -c
+  T=$SECONDS
+  steg 40 "start $i" adb shell am start -W -n se.snigel/.MainActivity > /tmp/start.txt; R=$?
   RITAD=
-  for _ in $(seq 12); do
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-    adb exec-out cat /sdcard/ui.xml | grep -q 'text="Inställningar"' && { RITAD=1; break; }; sleep 1
+  [ $R = 0 ] && for _ in $(seq 8); do
+    timeout 20 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    timeout 10 adb exec-out cat /sdcard/ui.xml | grep -q 'text="Inställningar"' && { RITAD=1; break; }; sleep 1
   done
-  adb shell rm -f /sdcard/ui.xml
-  if [ -n "$RITAD" ]; then echo "OK   start $i efter $((SECONDS - T)) s"; continue; fi
+  timeout 10 adb shell rm -f /sdcard/ui.xml
+  if [ -n "$RITAD" ]; then echo "OK   start $i ritad ($(grep -oE 'TotalTime: [0-9]+' /tmp/start.txt) ms)"; continue; fi
   echo "FEL  start $i ritades inte på $((SECONDS - T)) s"; FEL=1
-  adb exec-out screencap -p > "$UT/fel-$i.png"
-  P=$(adb shell pidof se.snigel | tr -d '\r'); echo "DIAG pid $P"
-  adb shell ps -A | grep -iE 'snigel|webview' | sed 's/^/DIAG /'
-  adb shell su 0 debuggerd -b "$P" 2>&1 | grep -A25 '"se.snigel"' | sed 's/^/DIAG /'
-  adb shell dumpsys activity activities | grep -E 'topResumed|snigel' | head -8 | sed 's/^/DIAG /'
-  adb logcat -d | grep -iE 'snigel|webview|chromium|ANR|cr_' | tail -50 | cut -c1-220 | sed 's/^/DIAG /'
+  timeout 10 adb exec-out screencap -p > "$UT/fel-$i.png"
+  timeout 10 adb shell cat /proc/loadavg | sed 's/^/DIAG last /'
+  timeout 10 adb shell ps -A | grep -iE 'snigel|webview' | sed 's/^/DIAG /'
+  P=$(timeout 10 adb shell pidof se.snigel | tr -d '\r'); echo "DIAG pid $P"
+  [ -n "$P" ] && timeout 30 adb shell debuggerd -b "$P" > /tmp/stack.txt 2>&1
+  awk '/sysTid='"${P:-x}"'$/{p=1} p{print} /^$/{if(p)exit}' /tmp/stack.txt | head -45 | cut -c1-190 | sed 's/^/DIAG stack /'
+  timeout 10 adb shell dumpsys activity activities | grep -E 'topResumed|snigel' | head -8 | sed 's/^/DIAG /'
+  timeout 20 adb logcat -d -v time | grep -vE 'nativeloader|ziparchive' | grep -E 'se\.snigel|WebView|chromium|cr_|ANR|Displayed|am_|lowmem|Zygote|DEBUG' | tail -60 | cut -c1-210 | sed 's/^/DIAG /'
   break
 done
-[ -n "$(ls "$UT")" ] || adb exec-out screencap -p > "$UT/start.png"
+[ -n "$(ls "$UT")" ] || timeout 10 adb exec-out screencap -p > "$UT/start.png"
 [ $FEL = 0 ] && echo 'ALLT OK' || echo 'NÅGOT FALLERADE'
 exit $FEL
