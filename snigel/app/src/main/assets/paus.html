@@ -44,7 +44,9 @@ button:focus-visible{outline:2px solid var(--black);outline-offset:3px}
 
 /* Bara i prototypen */
 #hem ul{list-style:none;margin:auto 0;padding:32px 0}
-#hem li button{width:100%;text-align:left;font-size:27px;font-weight:500;min-height:58px;padding:0}
+#hem li{display:flex;height:60px;align-items:baseline;gap:12px}
+#hem li button.min{flex:none;width:auto;font-size:17px;font-weight:400;color:var(--blek);min-width:64px;text-align:right}
+#hem li button{flex:1;text-align:left;font-size:27px;font-weight:500;min-height:58px;padding:0}
 #hem .not{min-height:3em}
 #hem .liten{font-size:14px;margin-top:16px}
 #hem .liten button{min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px}
@@ -64,7 +66,7 @@ button:focus-visible{outline:2px solid var(--black);outline-offset:3px}
   <p id="datum"></p>
   <ul id="lista"></ul>
   <p class="not" id="not" aria-live="polite"></p>
-  <p class="liten">Prototyp. Instagram, YouTube och Reddit har paus, resten öppnas direkt. <button id="nolla">Nollställ räknaren</button></p>
+  <p class="liten">Prototyp. Instagram, YouTube och Reddit har paus, resten öppnas direkt. Tryck på minuterna för att ändra. <button id="nolla">Nollställ räknaren</button></p>
 </main>
 
 <main id="paus" hidden>
@@ -170,9 +172,10 @@ if (window.Snigel) {
 } else {
   // Prototypen: låtsad hemskärm och låtsad app
   const APPAR = ['Telefon','Meddelanden','Karta','Instagram','YouTube','Reddit'];
-  const PAUS = new Set(['Instagram','YouTube','Reddit']), MINUTER = 5, NYCKEL = 'snigel-prototyp';
+  const PAUS = new Set(['Instagram','YouTube','Reddit']), TIDER = [1,2,3,5,10,15,20,30,45,60], NYCKEL = 'snigel-prototyp';
   const idag = () => new Date().toLocaleDateString('sv-SE');
-  let d = {dag: idag(), forsok: {}, avstatt: []};
+  const TOM = () => ({dag: idag(), forsok: {}, avstatt: [], minuter: {Instagram: 3, YouTube: 15, Reddit: 5}});
+  let d = TOM();
   try { d = {...d, ...JSON.parse(localStorage.getItem(NYCKEL) || '{}')}; } catch {}
   const spara = () => { try { localStorage.setItem(NYCKEL, JSON.stringify(d)); } catch {} };
   const avstatt = () => (d.avstatt = d.avstatt.filter(t => Date.now() - t < 7 * 864e5)).length;
@@ -192,7 +195,7 @@ if (window.Snigel) {
     if (!s) { clearInterval(klocka); start(namn, true); }
   };
   const korApp = namn => {
-    varv++; slutar = Date.now() + MINUTER * 6e4;
+    varv++; slutar = Date.now() + d.minuter[namn] * 6e4;
     $('appnamn').textContent = namn;
     visa('app');
     clearInterval(klocka);
@@ -204,7 +207,7 @@ if (window.Snigel) {
     if (d.dag !== idag()) { d.dag = idag(); d.forsok = {}; }
     if (!slut) d.forsok[namn] = (d.forsok[namn] || 0) + 1;
     spara();
-    pausa({app: namn, forsok: d.forsok[namn] || 1, slut, minuter: MINUTER}, {
+    pausa({app: namn, forsok: d.forsok[namn] || 1, slut, minuter: d.minuter[namn]}, {
       avsta: () => { if (!slut) d.avstatt.push(Date.now()); spara(); return avstatt(); },
       oppna: () => korApp(namn),
       hem
@@ -214,10 +217,18 @@ if (window.Snigel) {
     const li = document.createElement('li'), b = document.createElement('button');
     b.textContent = namn;
     b.onclick = () => PAUS.has(namn) ? start(namn, false) : hem(namn + ' öppnas direkt, utan paus.');
-    li.append(b); $('lista').append(li);
+    li.append(b);
+    if (PAUS.has(namn)) {
+      const m = document.createElement('button');
+      const skriv = () => { m.textContent = d.minuter[namn] + ' min'; m.setAttribute('aria-label', namn + ', ' + d.minuter[namn] + ' minuter åt gången. Ändra'); };
+      m.className = 'min';
+      m.onclick = () => { d.minuter[namn] = TIDER[(TIDER.indexOf(d.minuter[namn]) + 1) % TIDER.length]; spara(); skriv(); };
+      skriv(); li.append(m);
+    }
+    $('lista').append(li);
   }
   $('stang').onclick = hem;
-  $('nolla').onclick = () => { d = {dag: idag(), forsok: {}, avstatt: []}; spara(); hem('Nollställt.'); };
+  $('nolla').onclick = () => { d = {...TOM(), minuter: d.minuter}; spara(); hem('Nollställt.'); };
   hem();
 }
 }

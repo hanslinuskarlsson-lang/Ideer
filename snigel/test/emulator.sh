@@ -19,7 +19,7 @@ starta() { adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 >/de
 adb install -r "$APK" || exit 1
 adb shell "run-as se.snigel sh -c 'mkdir -p shared_prefs && cat > shared_prefs/snigel.xml'" <<XML
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map><int name="minuter" value="1" /><set name="valda"><string>$APP</string></set></map>
+<map><int name="minuter_$APP" value="1" /><set name="valda"><string>$APP</string></set></map>
 XML
 adb shell settings put secure enabled_accessibility_services se.snigel/se.snigel.Vakt
 adb shell settings put secure accessibility_enabled 1

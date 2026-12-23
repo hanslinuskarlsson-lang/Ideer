@@ -11,9 +11,10 @@ class Minne(context: Context) {
         get() = p.getStringSet("valda", emptySet())!!.toSet()
         set(v) = p.edit().putStringSet("valda", v).apply()
 
-    var minuter: Int
-        get() = p.getInt("minuter", 5)
-        set(v) = p.edit().putInt("minuter", v).apply()
+    /** Hur länge just den här appen får vara öppen innan pausen kommer tillbaka. */
+    fun minuter(paket: String): Int = p.getInt("minuter_$paket", 5)
+
+    fun sattMinuter(paket: String, minuter: Int) = p.edit().putInt("minuter_$paket", minuter).apply()
 
     /** Räknar ett försök att öppna appen och ger dagens antal. */
     fun nyttForsok(paket: String): Int = oka("forsok", paket)

@@ -4,8 +4,8 @@ En paus innan distraherande appar öppnas. En snigel kryper över skärmen medan
 sig i skalet och vilar om du låter bli. Den blir aldrig ledsen, och inga streaks kan gå sönder.
 
 ## Så fungerar det
-1. Du väljer en till tre appar.
-2. När en av dem öppnas visas pausen. **Låt bli** går alltid att trycka på, **Öppna i 5 min** först efter väntan.
+1. Du väljer en till tre appar och hur länge var och en får vara öppen åt gången (1–60 min).
+2. När en av dem öppnas visas pausen. **Låt bli** går alltid att trycka på, **Öppna** först efter väntan.
 3. Väntan är 6 s de två första gångerna per dag och app, sedan 2 s längre per gång, högst 15 s.
 4. När tiden är slut kommer pausen tillbaka, om appen fortfarande är framme.
 
