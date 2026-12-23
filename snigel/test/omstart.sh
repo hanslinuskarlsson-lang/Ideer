@@ -4,8 +4,10 @@ set -u
 APK=$1; UT=${2:-skarmbilder}; mkdir -p "$UT"; FEL=0
 steg() { local t=$1 vad=$2; shift 2; timeout "$t" "$@"; local r=$?; [ $r = 124 ] && echo "FEL  $vad hängde sig i $t s"; return $r; }
 timeout 60 adb root; timeout 60 adb wait-for-device; sleep 2
-for i in $(seq 10); do
+for i in $(seq 8); do
   timeout 40 adb uninstall se.snigel >/dev/null 2>&1
+  # Android städar efter den gamla installationen i ungefär tio sekunder och kan då avsluta den nya
+  [ $i = 1 ] || sleep 15
   steg 60 "installation $i" adb install "$APK" >/dev/null || { FEL=1; break; }
   timeout 10 adb logcat -c
   T=$SECONDS

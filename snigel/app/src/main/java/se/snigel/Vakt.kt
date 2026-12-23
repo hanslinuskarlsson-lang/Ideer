@@ -43,6 +43,10 @@ class Vakt : Service() {
     /** Appen vars paus inte är avgjord än. Kommer den fram igen är det samma försök. */
     private var pausad: String? = null
 
+    /** Pausad app när skärmen släcktes, och när den tändes. Hemskärmen kan skymta emellan utan att det är ett nytt försök. */
+    private var slackt: String? = null
+    private var tand = 0L
+
     /** App -> när den öppnade tiden tar slut (elapsedRealtime). */
     private val oppenTill = HashMap<String, Long>()
 
@@ -62,7 +66,13 @@ class Vakt : Service() {
     private val skarm = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             handler.removeCallbacks(takt)
-            if (i.action != Intent.ACTION_SCREEN_OFF) handler.post(takt)
+            if (i.action == Intent.ACTION_SCREEN_OFF) {
+                slackt = pausad
+                tand = 0
+            } else {
+                tand = SystemClock.elapsedRealtime()
+                handler.post(takt)
+            }
         }
     }
 
@@ -133,20 +143,22 @@ class Vakt : Service() {
         // Tiden tog slut medan appen var framme
         val slut = till != null && !bytt
         if (!slut) oppenTill.remove(paket)
+        val samma = paket == pausad || paket == slackt && (tand == 0L || nu - tand < 15_000)
         visad = nu
-        Log.i("Korren", "visar paus, ny app=$bytt, slut=$slut, ${System.currentTimeMillis() - senast} ms efter appen")
+        Log.i("Korren", "visar paus, ny app=$bytt, samma försök=$samma, slut=$slut, ${System.currentTimeMillis() - senast} ms efter appen")
         startActivity(
             Intent(this, PausActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
                 .putExtra(PausActivity.PAKET, paket)
                 .putExtra(PausActivity.SLUT, slut)
-                .putExtra(PausActivity.NYTT, !slut && paket != pausad)
+                .putExtra(PausActivity.NYTT, !slut && !samma)
         )
         pausad = paket
     }
 
     fun oppna(paket: String, minuter: Int) {
         pausad = null
+        slackt = null
         oppenTill[paket] = SystemClock.elapsedRealtime() + minuter * 60_000L
     }
 

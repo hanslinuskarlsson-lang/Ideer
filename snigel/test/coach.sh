@@ -52,7 +52,8 @@ FIL=$(adb shell 'ls /sdcard/Download/ | grep cft-coach' | tr -d '\r' | head -1)
 [ -n "$FIL" ] && adb exec-out cat "/sdcard/Download/$FIL" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["korren"]=={"notter":3,"namn":"Nisse"} and len(d["checkins"])==1'
 ok $? "exporten innehåller check-in, nötter och namn ($FIL)"
 
-adb uninstall se.snigel >/dev/null; adb install "$APK" >/dev/null; adb logcat -c; start
+# Android städar efter den gamla installationen i ungefär tio sekunder och kan då avsluta den nya
+adb uninstall se.snigel >/dev/null; sleep 15; adb install "$APK" >/dev/null; adb logcat -c; start
 adb shell input swipe 500 1800 500 600; tryck 'Inställningar'; tryck 'Importera'; sleep 3; bild 5-import
 tryck "${FIL//./\\.}.*"; sleep 3; bild 6-aterstalld
 finns 'Ni har 3 nötter i förrådet\.' && finns 'Nisse' && finns 'Du har checkat in idag.*'
