@@ -6,11 +6,16 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.text.InputFilter
+import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
@@ -20,6 +25,7 @@ class MainActivity : Activity() {
     private class App(val paket: String, val namn: String) { override fun toString() = namn }
 
     private lateinit var minne: Minne
+    private lateinit var namn: TextView
     private lateinit var status: TextView
     private lateinit var serKnapp: Button
     private lateinit var visaKnapp: Button
@@ -30,6 +36,9 @@ class MainActivity : Activity() {
         minne = Minne(this)
         val apparna = appar()
 
+        namn = text(36f, R.color.black).apply {
+            setOnClickListener { dopOm() }
+        }
         status = text(16f, R.color.blek)
         serKnapp = knapp("Tillåt användningsåtkomst") { Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS) }
         visaKnapp = knapp("Tillåt visning över andra appar") {
@@ -38,7 +47,9 @@ class MainActivity : Activity() {
         val huvud = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(28), dp(24), dp(12))
-            addView(text(36f, R.color.black).apply { text = "Snigel" })
+            addView(ImageView(context).apply { setImageResource(R.drawable.kompis) },
+                LinearLayout.LayoutParams(dp(130), dp(120)).apply { bottomMargin = dp(12) })
+            addView(namn)
             addView(status)
             addView(serKnapp)
             addView(visaKnapp)
@@ -78,16 +89,17 @@ class MainActivity : Activity() {
         Vakt.startaEllerStoppa(this)
         val ser = Vakt.serAppar(this)
         val visar = Vakt.farVisa(this)
-        val n = minne.avstattSjuDagar()
+        val n = minne.notter
+        namn.text = minne.kompis
         serKnapp.visibility = if (ser) View.GONE else View.VISIBLE
         visaKnapp.visibility = if (visar) View.GONE else View.VISIBLE
         status.text = when {
-            !ser && !visar -> "Snigel behöver två tillstånd: ett för att märka vilken app du öppnar och ett för att visa pausen."
+            !ser && !visar -> "${minne.kompis} behöver två tillstånd: ett för att märka vilken app du öppnar och ett för att visa pausen."
             !ser -> "Ett tillstånd kvar, för att märka vilken app du öppnar."
             !visar -> "Ett tillstånd kvar, för att visa pausen."
             minne.valda.isEmpty() -> "Allt är klart. Välj en till tre appar nedan."
-            n == 0 -> "Snigel är på."
-            else -> "Snigel är på. Du har låtit bli $n ${if (n == 1) "gång" else "gånger"} på sju dagar."
+            n == 0 -> "Er första nöt väntar. Tryck på namnet för att byta det."
+            else -> "Ni har $n ${if (n == 1) "nöt" else "nötter"} i förrådet."
         }
         rader.notifyDataSetChanged()
     }
@@ -113,6 +125,28 @@ class MainActivity : Activity() {
                 }
                 uppdatera()
                 ruta.dismiss()
+            }
+            .show()
+    }
+
+    private fun dopOm() {
+        val falt = EditText(this).apply {
+            setText(minne.kompis)
+            setSelectAllOnFocus(true)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            filters = arrayOf(InputFilter.LengthFilter(16))
+        }
+        val ram = FrameLayout(this).apply {
+            setPadding(dp(20), dp(8), dp(20), 0)
+            addView(falt)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Vad ska ekorren heta?")
+            .setView(ram)
+            .setNegativeButton("Avbryt", null)
+            .setPositiveButton("Spara") { _, _ ->
+                falt.text.toString().trim().takeIf { it.isNotEmpty() }?.let { minne.kompis = it }
+                uppdatera()
             }
             .show()
     }

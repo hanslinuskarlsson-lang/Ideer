@@ -2,5 +2,8 @@
     <color name="papper">#111211</color>
     <color name="black">#E9E9E5</color>
     <color name="blek">#A0A39F</color>
+    <color name="pals">#CC6A3E</color>
+    <color name="pals2">#A9522C</color>
+    <color name="mage">#F3DFCE</color>
     <bool name="ljust">false</bool>
 </resources>

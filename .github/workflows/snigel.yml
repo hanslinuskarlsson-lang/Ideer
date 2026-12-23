@@ -1,4 +1,4 @@
-name: Snigel (Android)
+name: Kotte (Android)
 
 # Bygger APK:n och provar den i en emulator. APK:n ligger som "snigel-apk" längst ner på körningens sida.
 on:

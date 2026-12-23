@@ -25,7 +25,7 @@ class PausActivity : Activity() {
         webb.settings.javaScriptEnabled = true
         webb.settings.textZoom = 100
         // Bara den egna filen laddas, och appen saknar internet
-        webb.addJavascriptInterface(Bro(), "Snigel")
+        webb.addJavascriptInterface(Bro(), "Kompis")
         setContentView(webb)
         las(intent, nytt = sparat == null)
         webb.loadUrl("file:///android_asset/paus.html")
@@ -76,15 +76,16 @@ class PausActivity : Activity() {
         @JavascriptInterface
         fun lage(): String = JSONObject()
             .put("app", appnamn())
+            .put("namn", minne.kompis)
             .put("forsok", maxOf(1, minne.forsokIdag(paket)))
             .put("slut", slut)
             .put("minuter", minne.minuter(paket))
             .toString()
 
         @JavascriptInterface
-        fun avsta(): Int {
-            if (!slut) minne.avstod()
-            return minne.avstattSjuDagar()
+        fun avsta(): String {
+            val idag = if (slut) 0 else minne.avstod()
+            return JSONObject().put("idag", idag).put("notter", minne.notter).toString()
         }
 
         @JavascriptInterface

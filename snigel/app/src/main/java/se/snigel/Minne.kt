@@ -21,9 +21,21 @@ class Minne(context: Context) {
 
     fun forsokIdag(paket: String): Int = p.getInt("forsok:${LocalDate.now()}:$paket", 0)
 
-    fun avstod() { oka("avstatt", "") }
+    var kompis: String
+        get() = p.getString("kompis", null) ?: "Kotte"
+        set(v) = p.edit().putString("kompis", v).apply()
 
-    fun avstattSjuDagar(): Int =
+    /** Nötter i förrådet, en för varje gång man låtit bli. De kan bara bli fler. */
+    val notter: Int
+        get() = p.getInt("notter", avstattSjuDagar())
+
+    /** Ger hur många gånger man låtit bli idag. */
+    fun avstod(): Int {
+        val fler = notter + 1
+        return oka("avstatt", "").also { p.edit().putInt("notter", fler).apply() }
+    }
+
+    private fun avstattSjuDagar(): Int =
         (0L..6L).sumOf { p.getInt("avstatt:${LocalDate.now().minusDays(it)}:", 0) }
 
     private fun oka(typ: String, paket: String): Int {

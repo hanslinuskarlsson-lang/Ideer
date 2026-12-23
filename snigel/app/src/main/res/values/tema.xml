@@ -2,6 +2,9 @@
     <color name="papper">#F7F7F5</color>
     <color name="black">#161716</color>
     <color name="blek">#5D605D</color>
+    <color name="pals">#B4522A</color>
+    <color name="pals2">#94401F</color>
+    <color name="mage">#F6E6D8</color>
     <bool name="ljust">true</bool>
     <style name="Snigel" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowActionBar">false</item>

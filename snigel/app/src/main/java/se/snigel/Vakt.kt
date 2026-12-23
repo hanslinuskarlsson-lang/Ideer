@@ -126,10 +126,10 @@ class Vakt : Service() {
 
     private fun avisering(): Notification {
         getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel("vakt", "Snigel är på", NotificationManager.IMPORTANCE_MIN))
+            .createNotificationChannel(NotificationChannel("vakt", "Pauser", NotificationManager.IMPORTANCE_MIN))
         return Notification.Builder(this, "vakt")
             .setSmallIcon(R.drawable.ikon_liten)
-            .setContentTitle("Snigel är på")
+            .setContentTitle("${minne.kompis} är här")
             .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
             .build()
     }

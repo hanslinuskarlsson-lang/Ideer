@@ -55,15 +55,15 @@ framme | grep -q "$APP" && echo 'OK   ingen ny paus inom tiden' || { echo "FEL  
 vanta 'PausActivity' 70 'pausen kommer tillbaka när tiden är slut'
 echo "     efter $((SECONDS - T)) s"
 sleep 9; bild 4-slut
-tryck 120; sleep 1; bild 5-vilar; sleep 3
+tryck 120; sleep 1; bild 5-vilar; sleep 9
 framme | grep -qE "snigel|$APP" && { echo "FEL  Klart för nu går till hemskärmen ($(framme))"; FEL=1; } || echo 'OK   Klart för nu går till hemskärmen'
 
-starta; vanta 'PausActivity' 10 'tredje pausen visas'; sleep 1; tryck 120; sleep 5
+starta; vanta 'PausActivity' 10 'tredje pausen visas'; sleep 1; tryck 120; sleep 2; bild 6-citat; sleep 8
 adb shell run-as se.snigel cat shared_prefs/snigel.xml | tee "$UT/minne.xml"
-grep -q 'avstatt' "$UT/minne.xml" && echo 'OK   Låt bli räknas' || { echo 'FEL  Låt bli räknas'; FEL=1; }
+grep -q 'name="notter" value="1"' "$UT/minne.xml" && echo 'OK   Låt bli ger en nöt' || { echo 'FEL  Låt bli ger en nöt'; FEL=1; }
 
 adb install -r "$APK" >/dev/null; sleep 4; adb shell input keyevent HOME; sleep 1
-starta; vanta 'PausActivity' 10 'pausen fungerar efter uppdatering utan att Snigel öppnats'
+starta; vanta 'PausActivity' 10 'pausen fungerar efter uppdatering utan att appen öppnats'
 adb shell input keyevent BACK; sleep 1
 
 adb logcat -d -b crash | grep -A15 se.snigel && { echo 'FEL  krasch i loggen'; FEL=1; }
