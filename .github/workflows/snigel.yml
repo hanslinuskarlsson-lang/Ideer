@@ -44,7 +44,8 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          # Utan Play-tjänster: de uppdaterar sig i en ny emulator, och då avslutar Android appar som använder dem
+          target: default
           arch: x86_64
           profile: pixel_6
           disable-animations: false

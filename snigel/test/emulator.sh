@@ -84,6 +84,12 @@ adb install -r "$APK" >/dev/null; sleep 4; adb shell input keyevent HOME; sleep 
 starta; vanta 'PausActivity' 10 'pausen fungerar efter uppdatering utan att appen öppnats'
 adb shell input keyevent BACK; sleep 1
 
+adb root >/dev/null 2>&1; adb wait-for-device; sleep 2
+starta; sleep 3; adb shell input keyevent HOME; sleep 2
+P1=$(adb shell pidof se.snigel | tr -d '\r'); adb shell kill -9 $P1; starta
+vanta 'PausActivity' 60 'pausen kommer tillbaka när Android avslutat appen'
+P2=$(adb shell pidof se.snigel | tr -d '\r'); [ -n "$P2" ] && [ "$P1" != "$P2" ] && echo "OK   appen startades om ($P1 -> $P2)" || { echo "FEL  appen startades om ($P1 -> $P2)"; FEL=1; }
+
 adb logcat -d -b crash | grep -A15 se.snigel && { echo 'FEL  krasch i loggen'; FEL=1; }
 [ $FEL = 0 ] && echo 'ALLT OK' || echo 'NÅGOT FALLERADE'
 exit $FEL

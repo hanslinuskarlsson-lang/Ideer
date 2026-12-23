@@ -72,8 +72,9 @@ class Vakt : Service() {
         super.onCreate()
         minne = Minne(this)
         logg = getSystemService(UsageStatsManager::class.java)
-        last = System.currentTimeMillis()
-        senast = last
+        // Android kan starta om tjänsten när som helst. Titta bakåt för att veta vad som redan är framme
+        senast = System.currentTimeMillis() - 3_600_000
+        last = senast
         startForeground(1, avisering())
         registerReceiver(skarm, IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
