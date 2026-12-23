@@ -61,9 +61,13 @@ framme | grep -qE "snigel|$APP" && { echo "FEL  Klart för nu går till hemskär
 
 starta; vanta 'PausActivity' 10 'tredje pausen visas'; sleep 1; tryck 120; sleep 2; bild 6-citat; sleep 8
 adb shell run-as se.snigel cat shared_prefs/snigel.xml | tee "$UT/minne.xml"
+grep -q "name=\"forsok:.*$APP\" value=\"3\"" "$UT/minne.xml" && echo 'OK   släckt skärm räknas inte som försök' || { echo 'FEL  släckt skärm räknas inte som försök'; FEL=1; }
 grep -q 'name="notter" value="1"' "$UT/minne.xml" && echo 'OK   Låt bli ger en nöt' || { echo 'FEL  Låt bli ger en nöt'; FEL=1; }
 
-adb shell am start -n se.snigel/.MainActivity >/dev/null; sleep 5; bild 7-start-med-not
+adb shell am start -n se.snigel/.MainActivity >/dev/null; sleep 2
+framme | grep -q AppvalActivity && { adb shell input keyevent BACK; sleep 2; }
+vanta 'se.snigel/.MainActivity' 5 'startsidan visas'
+sleep 5; bild 7-start-med-not
 adb shell input keyevent BACK; sleep 2
 framme | grep -q snigel && { echo 'FEL  bakåt stänger startsidan'; FEL=1; } || echo 'OK   bakåt stänger startsidan'
 adb install -r "$APK" >/dev/null; sleep 4; adb shell input keyevent HOME; sleep 1

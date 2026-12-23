@@ -1,5 +1,5 @@
 /* Coachen i samma papper och bläck som pausen */
-@font-face { font-family: Literata; src: url(literata.woff2) format("woff2"); font-weight: 200 900; }
+@font-face { font-family: Literata; src: url(literata.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
 :root { --bg: #f7f7f5; --surface: #ffffff; --text: #161716; --muted: #5d605d; --accent: #161716; --accent-text: #f7f7f5;
   --border: #cfd0cc; --hot: #b4522a; --driv: #b98a2f; --lugn: #5f7f6d; }
 @media (prefers-color-scheme: dark) {
@@ -19,9 +19,9 @@ button, .filebtn { border-radius: 28px; min-height: 56px; }
 .breath { background: var(--hot); box-shadow: none; opacity: .85; }
 .breath-center { color: #fff; }
 .kompis { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.kompis .ekorre { width: min(52%, 24vh); display: block; }
+.kompis .ekorre { width: min(52%, 24vh); aspect-ratio: 140 / 129; display: block; }
 .notter { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 300px; }
-.notter img { width: 19px; display: block; }
+.notter img { width: 19px; aspect-ratio: 27 / 35; display: block; }
 .notter .ny { animation: ny .5s ease-out .4s both; }
 @keyframes ny { from { transform: translateY(-26px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .notter .ny { animation: none; } }

@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.os.PowerManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import org.json.JSONObject
@@ -46,8 +47,10 @@ class PausActivity : Activity() {
     }
 
     // Lämnar man pausen är den över. Kommer appen fram igen visar Vakt en ny.
+    // Släcks skärmen ligger pausen kvar, så att det inte räknas som ett nytt försök.
     override fun onStop() {
         super.onStop()
+        if (!getSystemService(PowerManager::class.java).isInteractive) return
         finishAndRemoveTask()
     }
 
