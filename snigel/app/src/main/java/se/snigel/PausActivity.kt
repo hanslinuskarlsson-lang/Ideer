@@ -17,6 +17,9 @@ class PausActivity : Activity() {
     private var paket = ""
     private var slut = false
 
+    /** Man har valt, och pausen håller på att stängas. */
+    private var avgjord = false
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(sparat: Bundle?) {
         super.onCreate(sparat)
@@ -29,22 +32,22 @@ class PausActivity : Activity() {
         // Bara den egna filen laddas, och appen saknar internet
         webb.addJavascriptInterface(Bro(), "Kompis")
         setContentView(webb)
-        las(intent, nytt = sparat == null)
+        las(intent)
         webb.loadUrl("file:///android_asset/paus.html")
     }
 
     override fun onNewIntent(ny: Intent) {
         super.onNewIntent(ny)
         // Samma app igen, till exempel när dess startbild byts ut: börja inte om
-        if (ny.getStringExtra(PAKET) == paket) return
-        las(ny, nytt = true)
+        if (ny.getStringExtra(PAKET) == paket && !avgjord) return
+        las(ny)
         webb.reload()
     }
 
-    private fun las(i: Intent, nytt: Boolean) {
+    private fun las(i: Intent) {
+        avgjord = false
         paket = i.getStringExtra(PAKET) ?: return finish()
         slut = i.getBooleanExtra(SLUT, false)
-        if (nytt && i.getBooleanExtra(NYTT, false)) minne.nyttForsok(paket)
     }
 
     // Lämnar man pausen är den över. Kommer appen fram igen visar Vakt en ny.
@@ -66,6 +69,7 @@ class PausActivity : Activity() {
 
     // Hemskärmen läggs fram först, så att appen under aldrig skymtar
     private fun gaHem() {
+        avgjord = true
         Vakt.igang?.avgjord()
         startActivity(
             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
@@ -107,6 +111,5 @@ class PausActivity : Activity() {
     companion object {
         const val PAKET = "paket"
         const val SLUT = "slut"
-        const val NYTT = "nytt"
     }
 }

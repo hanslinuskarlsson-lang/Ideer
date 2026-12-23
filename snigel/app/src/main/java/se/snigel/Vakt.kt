@@ -146,12 +146,13 @@ class Vakt : Service() {
         val samma = paket == pausad || paket == slackt && (tand == 0L || nu - tand < 15_000)
         visad = nu
         Log.i("Korren", "visar paus, ny app=$bytt, samma försök=$samma, slut=$slut, ${System.currentTimeMillis() - senast} ms efter appen")
+        // Räknas här och inte i pausen, så att det blir rätt även om starten måste göras om
+        if (!slut && !samma) minne.nyttForsok(paket)
         startActivity(
             Intent(this, PausActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
                 .putExtra(PausActivity.PAKET, paket)
                 .putExtra(PausActivity.SLUT, slut)
-                .putExtra(PausActivity.NYTT, !slut && !samma)
         )
         pausad = paket
     }
