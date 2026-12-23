@@ -2,6 +2,7 @@ package se.snigel
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Bundle
 import android.os.PowerManager
@@ -47,10 +48,11 @@ class PausActivity : Activity() {
     }
 
     // Lämnar man pausen är den över. Kommer appen fram igen visar Vakt en ny.
-    // Släcks skärmen ligger pausen kvar, så att det inte räknas som ett nytt försök.
+    // Släcks eller låses skärmen ligger pausen kvar, så att det inte räknas som ett nytt försök.
     override fun onStop() {
         super.onStop()
         if (!getSystemService(PowerManager::class.java).isInteractive) return
+        if (getSystemService(KeyguardManager::class.java).isKeyguardLocked) return
         finishAndRemoveTask()
     }
 

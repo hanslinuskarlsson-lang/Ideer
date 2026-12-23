@@ -35,6 +35,9 @@ class Vakt : Service() {
     private var pausenOverst = false
     private var lastTill = 0L
 
+    /** Appen kom fram bakom låsskärmen. Försök igen tills den är borta. */
+    private var vantar = false
+
     /** App -> när den öppnade tiden tar slut (elapsedRealtime). */
     private val oppenTill = HashMap<String, Long>()
 
@@ -48,10 +51,7 @@ class Vakt : Service() {
     private val skarm = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             handler.removeCallbacks(takt)
-            if (i.action == Intent.ACTION_SCREEN_OFF) return
-            handler.post(takt)
-            // Appen kan ha kommit fram medan låsskärmen fortfarande låg kvar
-            if (i.action == Intent.ACTION_USER_PRESENT && !pausenOverst) kolla(slut = false)
+            if (i.action != Intent.ACTION_SCREEN_OFF) handler.post(takt)
         }
     }
 
@@ -66,7 +66,6 @@ class Vakt : Service() {
         registerReceiver(skarm, IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
-            addAction(Intent.ACTION_USER_PRESENT)
         })
         igang = this
         if (getSystemService(PowerManager::class.java).isInteractive) handler.post(takt)
@@ -100,8 +99,9 @@ class Vakt : Service() {
                 bytt = true
             }
         }
+        if (bytt || pausenOverst) vantar = false
         if (pausenOverst) return
-        if (bytt) kolla(slut = false)
+        if (bytt || vantar) kolla(slut = false)
         // Tiden tog slut medan appen var framme
         else if (oppenTill[framme]?.let { it <= SystemClock.elapsedRealtime() } == true) kolla(slut = true)
     }
@@ -110,7 +110,8 @@ class Vakt : Service() {
         val paket = framme ?: return
         if (paket !in minne.valda) return
         if ((oppenTill[paket] ?: 0) > SystemClock.elapsedRealtime()) return
-        if (getSystemService(KeyguardManager::class.java).isKeyguardLocked) return
+        vantar = getSystemService(KeyguardManager::class.java).isKeyguardLocked
+        if (vantar) return
         oppenTill.remove(paket)
         startActivity(
             Intent(this, PausActivity::class.java)

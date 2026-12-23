@@ -33,6 +33,7 @@ starta; vanta 'se.snigel/.PausActivity' 15 'pausen visas när appen öppnas'
 sleep 1; bild 1-paus
 adb shell input keyevent SLEEP; sleep 2; adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard
 vanta 'PausActivity' 10 'pausen finns kvar efter att skärmen släckts'
+sleep 2; framme | grep -q PausActivity || { echo 'FEL  pausen försvann efter upplåsning'; FEL=1; }
 sleep 1; adb shell input keyevent BACK; sleep 2
 framme | grep -qE "snigel|$APP" && { echo "FEL  bakåt går till hemskärmen ($(framme))"; FEL=1; } || echo 'OK   bakåt går till hemskärmen'
 
@@ -64,8 +65,7 @@ adb shell run-as se.snigel cat shared_prefs/snigel.xml | tee "$UT/minne.xml"
 grep -q "name=\"forsok:.*$APP\" value=\"3\"" "$UT/minne.xml" && echo 'OK   släckt skärm räknas inte som försök' || { echo 'FEL  släckt skärm räknas inte som försök'; FEL=1; }
 grep -q 'name="notter" value="1"' "$UT/minne.xml" && echo 'OK   Låt bli ger en nöt' || { echo 'FEL  Låt bli ger en nöt'; FEL=1; }
 
-adb shell am start -n se.snigel/.MainActivity >/dev/null; sleep 2
-framme | grep -q AppvalActivity && { adb shell input keyevent BACK; sleep 2; }
+adb shell am start --activity-clear-top -n se.snigel/.MainActivity >/dev/null
 vanta 'se.snigel/.MainActivity' 5 'startsidan visas'
 sleep 5; bild 7-start-med-not
 adb shell input keyevent BACK; sleep 2
