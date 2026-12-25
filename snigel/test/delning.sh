@@ -20,6 +20,9 @@ finns() { for _ in 1 2 3 4 5 6 7 8; do P=$(var "$1"); [ -n "$P" ] && return 0; s
 tryck() { if finns "$1"; then adb shell input tap $P; sleep 1; else ok 1 "hittar \"$1\""; return 1; fi; }
 framme() { adb shell dumpsys activity activities | grep -m1 topResumedActivity; }
 
+# Skärmläsningen väntar på att allt står stilla, och i pausen rör sig ekorren hela tiden. emulator.sh provar med rörelse
+for s in window_animation transition_animation animator_duration; do adb shell settings put global ${s}_scale 0; done
+
 adb install "$APK"; ok $? 'installeras'
 adb shell pm list packages | tr -d '\r' | grep -qx "package:$ID"; ok $? "paket-id är $ID"
 adb shell am start -n $ID/se.snigel.MainActivity >/dev/null; sleep 5
@@ -29,7 +32,9 @@ tryck 'Inställningar'; for _ in 1 2 3; do adb shell input swipe 500 1800 500 40
 finns "Version $V"; ok $? "inställningarna visar version $V"; bild 1b-version
 adb logcat -c; tryck 'Se senaste versionen'; sleep 2
 adb logcat -d | grep 'START u0' | grep -q 'dat=https://github.com'; ok $? 'länken öppnas i webbläsaren'
-adb shell am force-stop $ID; adb shell am start -n $ID/se.snigel.MainActivity >/dev/null; sleep 4
+adb shell input keyevent HOME; sleep 1; adb shell monkey -p $ID -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 3
+framme | grep -q "$ID/se.snigel.MainActivity"; ok $? 'Korren ligger överst när den öppnas igen'
+tryck 'Tillbaka'
 tryck 'Välj appar som ska få en paus'; finns 'Tillåt användningsåtkomst'; ok $? 'ber om tillstånd'; bild 2-tillstand
 adb shell appops set $ID GET_USAGE_STATS allow; adb shell appops set $ID SYSTEM_ALERT_WINDOW allow
 adb shell input keyevent HOME; sleep 1; adb shell am start -n $ID/se.snigel.AppvalActivity >/dev/null; sleep 2
@@ -38,7 +43,7 @@ adb shell input keyevent HOME; sleep 2
 adb shell monkey -p com.android.deskclock -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 for _ in $(seq 15); do framme | grep -q "$ID/se.snigel.PausActivity" && break; sleep 1; done
 framme | grep -q "$ID/se.snigel.PausActivity"; ok $? 'pausen visas'
-finns 'Låt bli'; ok $? 'pausen ritas'; bild 4-paus
+finns 'Låt bli'; ok $? 'pausen ritas'; [ -n "$P" ] || adb shell uiautomator dump /sdcard/ui.xml 2>&1 | sed 's/^/DIAG /'; bild 4-paus
 tryck 'Låt bli'; sleep 10; framme | grep -qE "$ID|deskclock"; [ $? = 1 ]; ok $? 'Låt bli går till hemskärmen'
 adb logcat -d -b crash | grep -q "$ID"; [ $? = 1 ]; ok $? 'ingen krasch'
 [ $FEL = 0 ] && echo 'ALLT OK' || echo 'NÅGOT FALLERADE'

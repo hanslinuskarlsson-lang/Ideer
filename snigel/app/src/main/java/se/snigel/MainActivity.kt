@@ -130,9 +130,11 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun version(): String = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
 
-        /** Öppnas i webbläsaren, eftersom appen saknar internet. */
+        /** Öppnas i webbläsaren, eftersom appen saknar internet. Som egen uppgift, så att Korren inte öppnas med webbsidan överst sedan. */
         @JavascriptInterface
-        fun senasteVersion() = runOnUiThread { oppna(Intent(Intent.ACTION_VIEW, Uri.parse(SENASTE))) }
+        fun senasteVersion() = runOnUiThread {
+            oppna(Intent(Intent.ACTION_VIEW, Uri.parse(SENASTE)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
 
         @JavascriptInterface fun nyaNotter(antal: Int): Int = minne.laggTillNotter(antal)
 
