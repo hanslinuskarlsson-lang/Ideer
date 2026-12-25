@@ -37,7 +37,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleInstance"
-            android:taskAffinity="se.snigel.paus" />
+            android:taskAffinity="${applicationId}.paus" />
         <service
             android:name=".Vakt"
             android:exported="false"

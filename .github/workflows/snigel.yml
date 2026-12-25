@@ -19,25 +19,28 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
-      - run: gradle --no-daemon assembleDebug lintDebug
+      - run: gradle --no-daemon assembleDebug lintDebug assembleRelease
         working-directory: snigel
-      - run: cp snigel/app/build/outputs/apk/debug/app-debug.apk snigel.apk
+      - run: cp snigel/app/build/outputs/apk/debug/app-debug.apk snigel.apk && cp snigel/app/build/outputs/apk/release/app-release.apk osignerad.apk
       - uses: actions/upload-artifact@v4
         with: { name: snigel-apk, path: snigel.apk }
+      # Bara för testerna och för att släppas nedan, inte för att installeras härifrån
+      - uses: actions/upload-artifact@v4
+        with: { name: delning-osignerad, path: osignerad.apk }
 
   prova:
     needs: bygg
     strategy:
       fail-fast: false
       matrix:
-        test: [emulator, coach, omstart]
+        test: [emulator, coach, omstart, delning]
         kor: [1, 2]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: snigel-apk }
+        with: { pattern: "{snigel-apk,delning-osignerad}", merge-multiple: true }
       - name: Slå på KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -50,7 +53,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: false
-          script: bash snigel/test/${{ matrix.test }}.sh snigel.apk skarmbilder
+          script: bash snigel/test/${{ matrix.test }}.sh ${{ matrix.test == 'delning' && 'osignerad.apk' || 'snigel.apk' }} skarmbilder
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'skarmbilder-${{ matrix.test }}-${{ matrix.kor }}', path: skarmbilder }
@@ -60,3 +63,47 @@ jobs:
           sudo apt-get install -y -qq imagemagick >/dev/null 2>&1
           cd skarmbilder && convert *.png -resize 360x +append -colors 24 PNG8:/tmp/ark.png
           base64 -w 2000 /tmp/ark.png | sed 's/^/BILD /'
+
+  # Släpper delningsversionen när versionName i build.gradle.kts är ny och alla tester är godkända.
+  # Hemligheten KORREN_NYCKEL är en rad: lösenord:nyckelfilen i base64.
+  slapp:
+    needs: prova
+    if: github.ref == 'refs/heads/claude/stoic-fermat-x761y1' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        run: |
+          V=$(grep -oP 'versionName = "\K[^"]+' snigel/app/build.gradle.kts)
+          echo "tagg=korren-$V" >> "$GITHUB_OUTPUT"
+          if gh release view "korren-$V" >/dev/null 2>&1; then echo "korren-$V finns redan"; else echo "ny=ja" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.version.outputs.ny
+        uses: actions/download-artifact@v4
+        with: { name: delning-osignerad }
+      - name: Signera
+        if: steps.version.outputs.ny
+        env:
+          NYCKEL: ${{ secrets.KORREN_NYCKEL }}
+          AVTRYCK: 45fa0093cdeb69dbccd174b9b36e88c110ae17983f16bf1c03910576329b9ea8
+        run: |
+          [ -n "$NYCKEL" ] || { echo '::error::Hemligheten KORREN_NYCKEL saknas'; exit 1; }
+          umask 077; K="$RUNNER_TEMP/korren.p12"
+          export LOSEN="${NYCKEL%%:*}"
+          printf %s "${NYCKEL#*:}" | tr -d ' \r\n' | base64 -d > "$K" || { echo '::error::KORREN_NYCKEL är inte hel, kopiera hela raden'; exit 1; }
+          B=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          "$B/apksigner" sign --ks "$K" --ks-type PKCS12 --ks-key-alias korren --ks-pass env:LOSEN --out korren.apk osignerad.apk
+          rm -f "$K"
+          "$B/apksigner" verify --print-certs korren.apk | tee cert.txt
+          grep -q "$AVTRYCK" cert.txt || { echo '::error::Fel nyckel'; exit 1; }
+          "$B/aapt2" dump badging korren.apk | grep -m1 "name='se.korren.app'"
+      - name: Släpp
+        if: steps.version.outputs.ny
+        run: |
+          gh release create "${{ steps.version.outputs.tagg }}" korren.apk --target "$GITHUB_SHA" --latest \
+            --title "Korren ${{ steps.version.outputs.tagg }}" \
+            --notes 'Ladda ner **korren.apk** på en telefon med Android 10 eller senare och öppna filen. Appen har ingen internetåtkomst, allt sparas på telefonen.'

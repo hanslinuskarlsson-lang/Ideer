@@ -7,7 +7,7 @@ Ekorren Korren är en liten kompis med två sidor:
 
 Korren blir aldrig ledsen och nötterna kan bara bli fler.
 
-Mappen, paketnamnet `se.snigel` och signeringsnyckeln heter som förut, så att appen kan uppdateras ovanpå den gamla.
+Mappen, paketnamnet `se.snigel` och debugnyckeln heter som förut i testversionen, så att den kan uppdateras ovanpå den gamla.
 
 ## Så fungerar pausen
 1. Du väljer en till tre appar och hur länge var och en får vara öppen åt gången (1–60 min).
@@ -30,7 +30,7 @@ Mappen, paketnamnet `se.snigel` och signeringsnyckeln heter som förut, så att 
 Appen läser inte skärmens innehåll och har ingen internetbehörighet. Allt sparas på telefonen.
 
 ## Installera (Android 10 eller senare)
-1. Hämta `snigel-apk` från senaste körningen av **Korren (Android)** under Actions, packa upp och öppna APK:n på telefonen.
+1. Öppna [korren.apk](https://github.com/hanslinuskarlsson-lang/ideer/releases/latest/download/korren.apk) på telefonen och installera.
 2. Öppna Korren → **Välj appar som ska få en paus** och ge de två tillstånden: **användningsåtkomst** och **visning över andra appar**.
 3. Säger Android att en inställning är begränsad: Inställningar → Appar → Korren → ⋮ →
    **Tillåt begränsade inställningar**, och gör om steg 2.
@@ -48,6 +48,11 @@ cd snigel && gradle assembleDebug          # kräver Android SDK 35
 test/emulator.sh app/build/outputs/apk/debug/app-debug.apk   # pausen
 test/coach.sh app/build/outputs/apk/debug/app-debug.apk
 ```
+### Två versioner
+- **Delningsversionen** (`se.korren.app`) är den man installerar. Den signeras med en hemlig nyckel som bara finns som
+  hemligheten `KORREN_NYCKEL` i repots inställningar och hos ägaren. Höj `versionName` i `app/build.gradle.kts` och pusha:
+  när testerna är godkända skapas en ny release. Tappas nyckeln bort går appen inte längre att uppdatera.
+- **Testversionen** (`se.snigel`, `snigel-apk` under Actions) är för tester och äldre installationer.
+
 `app/debug.keystore` är en vanlig debugnyckel med känt lösenord. Den ligger här för att uppdateringar ska kunna
-installeras ovanpå varandra. Repot är publikt, så installera bara APK:er du själv hämtat från Actions, och byt till en
-hemlig nyckel om appen någon gång ska spridas.
+installeras ovanpå varandra. Repot är publikt, så installera bara APK:er du själv hämtat från Actions.
