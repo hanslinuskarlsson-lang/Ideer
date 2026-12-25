@@ -24,6 +24,12 @@ adb install "$APK"; ok $? 'installeras'
 adb shell pm list packages | tr -d '\r' | grep -qx "package:$ID"; ok $? "paket-id är $ID"
 adb shell am start -n $ID/se.snigel.MainActivity >/dev/null; sleep 5
 finns 'Inställningar'; ok $? 'startsidan ritas'; bild 1-start
+V=$(grep -oP 'versionName = "\K[^"]+' snigel/app/build.gradle.kts)
+tryck 'Inställningar'; for _ in 1 2 3; do adb shell input swipe 500 1800 500 400 200; done; sleep 1
+finns "Version $V"; ok $? "inställningarna visar version $V"; bild 1b-version
+adb logcat -c; tryck 'Se senaste versionen'; sleep 2
+adb logcat -d | grep 'START u0' | grep -q 'dat=https://github.com'; ok $? 'länken öppnas i webbläsaren'
+adb shell am force-stop $ID; adb shell am start -n $ID/se.snigel.MainActivity >/dev/null; sleep 4
 tryck 'Välj appar som ska få en paus'; finns 'Tillåt användningsåtkomst'; ok $? 'ber om tillstånd'; bild 2-tillstand
 adb shell appops set $ID GET_USAGE_STATS allow; adb shell appops set $ID SYSTEM_ALERT_WINDOW allow
 adb shell input keyevent HOME; sleep 1; adb shell am start -n $ID/se.snigel.AppvalActivity >/dev/null; sleep 2

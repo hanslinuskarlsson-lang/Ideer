@@ -1,5 +1,5 @@
 // Enkel offline-cache. Höj VERSION när filer ändras.
-const VERSION = 'v0.3.4';
+const VERSION = 'v0.3.5';
 const FILES = [
   './',
   './index.html',

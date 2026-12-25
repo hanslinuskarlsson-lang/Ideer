@@ -103,7 +103,9 @@ jobs:
           "$B/aapt2" dump badging korren.apk | grep -m1 "name='se.korren.app'"
       - name: Släpp
         if: steps.version.outputs.ny
+        env:
+          TAGG: ${{ steps.version.outputs.tagg }}
         run: |
-          gh release create "${{ steps.version.outputs.tagg }}" korren.apk --target "$GITHUB_SHA" --latest \
-            --title "Korren ${{ steps.version.outputs.tagg }}" \
-            --notes 'Ladda ner **korren.apk** på en telefon med Android 10 eller senare och öppna filen. Appen har ingen internetåtkomst, allt sparas på telefonen.'
+          gh release create "$TAGG" korren.apk --target "$GITHUB_SHA" --latest \
+            --title "Korren ${TAGG#korren-}" \
+            --notes '**[Ladda ner korren.apk](https://github.com/hanslinuskarlsson-lang/ideer/releases/latest/download/korren.apk)** på en telefon med Android 10 eller senare och öppna filen. Har du redan Korren installeras den ovanpå, och allt finns kvar. Appen har ingen internetåtkomst, allt sparas på telefonen.'

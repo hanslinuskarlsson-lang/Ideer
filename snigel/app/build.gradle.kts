@@ -12,7 +12,7 @@ android {
         targetSdk = 34
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         // Höj för att släppa en ny delningsversion
-        versionName = "1.0"
+        versionName = "1.1"
     }
     // Fast debugnyckel, så att en ny APK kan installeras ovanpå den förra
     signingConfigs.getByName("debug") {
@@ -21,6 +21,7 @@ android {
         keyAlias = "androiddebugkey"
         keyPassword = "android"
     }
+    buildTypes.getByName("debug") { versionNameSuffix = "-test" }
     // Delningsversionen. Signeras här med debugnyckeln för testerna, och om med den hemliga nyckeln när den släpps
     buildTypes.getByName("release") {
         signingConfig = signingConfigs.getByName("debug")

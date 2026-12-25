@@ -5,7 +5,7 @@ import * as ai from './ai.js';
 import { bro, companionHtml, medKompis, aterstallKompis, NOTTER_PER_CHECKIN } from './companion.js';
 import { plantSvg, plantDays, milestoneFor, nextMilestone } from './plant.js';
 
-const APP_VERSION = '0.3.4';
+const APP_VERSION = '0.3.5';
 let state = store.load();
 const app = document.getElementById('app');
 
@@ -530,8 +530,12 @@ function renderSettings() {
       <h3>Om appen</h3>
       <p class="muted small">Övningarna bygger på idéer från compassion focused therapy (CFT). Appen är ett stöd för daglig träning, inte en ersättning för behandling.</p>
       ${bro ? '' : `<p class="muted small">Växten: i CFT liknas arbetet med sinnet ibland vid trädgårdsskötsel – man väljer vad man vill odla och tar hand om det, utan att skuldbelägga sig för ogräset. Växten växer med antalet dagar du checkat in och vissnar aldrig.</p>`}
+      ${bro ? `<h3>Version ${esc(bro.version())}</h3>
+      <p class="muted small">Se i webbläsaren om det finns en nyare. Installera den ovanpå, så finns allt kvar.</p>
+      <button class="secondary" id="senaste">Se senaste versionen</button>` : ''}
       <a href="#" class="back" data-act="home">Tillbaka</a>
     </section>`;
+  if (bro) document.getElementById('senaste').onclick = () => bro.senasteVersion();
   document.getElementById('goal').onchange = (e) => {
     state.settings.weeklyGoal = Number(e.target.value);
     persist();

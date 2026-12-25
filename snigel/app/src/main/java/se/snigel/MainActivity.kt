@@ -127,6 +127,13 @@ class MainActivity : Activity() {
             fragaNamn(this@MainActivity, minne) { webb.evaluateJavascript("uppdatera()", null) }
         }
 
+        @JavascriptInterface
+        fun version(): String = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+
+        /** Öppnas i webbläsaren, eftersom appen saknar internet. */
+        @JavascriptInterface
+        fun senasteVersion() = runOnUiThread { oppna(Intent(Intent.ACTION_VIEW, Uri.parse(SENASTE))) }
+
         @JavascriptInterface fun nyaNotter(antal: Int): Int = minne.laggTillNotter(antal)
 
         @JavascriptInterface
@@ -149,6 +156,7 @@ class MainActivity : Activity() {
     private companion object {
         /** Reserverad av Google för filer inuti appar. */
         const val VARD = "appassets.androidplatform.net"
+        const val SENASTE = "https://github.com/hanslinuskarlsson-lang/ideer/releases/latest"
         const val IMPORT = 1
         const val EXPORT = 2
         val TYPER = mapOf(
