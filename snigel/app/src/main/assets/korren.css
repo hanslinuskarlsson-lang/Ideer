@@ -17,7 +17,6 @@ button, .filebtn { border-radius: 28px; min-height: 56px; }
 .system strong::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 9px; background: currentColor; }
 .sys-hot strong::before { color: var(--hot); } .sys-driv strong::before { color: var(--driv); } .sys-lugn strong::before { color: var(--lugn); }
 .breath { background: var(--hot); box-shadow: none; opacity: .85; }
-.breath-center { color: #fff; }
 .kompis { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .kompis .ekorre { width: min(52%, 24vh); aspect-ratio: 140 / 129; display: block; }
 .notter { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 300px; }

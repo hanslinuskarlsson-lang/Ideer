@@ -5,7 +5,7 @@ import * as ai from './ai.js';
 import { bro, companionHtml, medKompis, aterstallKompis, NOTTER_PER_CHECKIN } from './companion.js';
 import { plantSvg, plantDays, milestoneFor, nextMilestone } from './plant.js';
 
-const APP_VERSION = '0.3.3';
+const APP_VERSION = '0.3.4';
 let state = store.load();
 const app = document.getElementById('app');
 
@@ -232,17 +232,17 @@ function renderExerciseRun() {
   return runGuided(ex);
 }
 
-// Visuell andningsguide: en cirkel som växer på inandning och krymper på utandning,
+// Visuell andningsguide: en cirkel som växer från en liten prick på inandning och krymper tillbaka på utandning,
 // och en yttre ring som visar hur stor den blir. Inga siffror: cirkeln visar takten och stapeln hur långt man kommit.
 function mountBreath(root, {
   inhale, exhale, holdIn = 0, holdOut = 0, duration,
   inLabel = 'Andas in', outLabel = 'Andas ut', holdInLabel = 'Håll', holdOutLabel = 'Vila', onEnd,
 }) {
   root.innerHTML = `
+    <p class="breath-label" id="blabel"></p>
     <div class="breath-wrap" id="bwrap">
       <div class="breath-ring"></div>
       <div class="breath" id="circle"></div>
-      <div class="breath-center"><div class="breath-label" id="blabel"></div></div>
     </div>
     <div class="progress"><div class="bar" id="bar"></div></div>`;
   const wrap = root.querySelector('#bwrap');
