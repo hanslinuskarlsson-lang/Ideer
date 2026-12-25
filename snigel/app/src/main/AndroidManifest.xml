@@ -18,7 +18,8 @@
         android:icon="@mipmap/ikon"
         android:label="@string/namn"
         android:theme="@style/Snigel">
-        <activity android:name=".MainActivity" android:exported="true">
+        <!-- singleTop: samma sida kommer fram även om appen först öppnades från installationen -->
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
